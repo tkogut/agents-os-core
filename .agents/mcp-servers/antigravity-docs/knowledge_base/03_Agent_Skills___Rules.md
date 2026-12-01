@@ -1,15 +1,15 @@
 # Agent Skills & Rules
 Source URL: https://antigravity.google/docs/skills
 
-Agent skills2-0Antigravity AppFeaturesAgent skills Antigravity App FeaturesAntigravity AppAntigravity CLIAntigravity IDE
+Agent skills2-0Antigravity AppFeaturesAgent skills Antigravity App FeaturesAntigravity AppAntigravity CLIIDE ExtensionsAntigravity IDE
 Features
 Extend
 Skills
-Agent skills
 Markdown
 AVAILABLE ON:
 Antigravity App
 Antigravity CLI
+IDE extensions
 Antigravity IDE
 Agent skills
 Section titled “Agent skills”
@@ -136,10 +136,15 @@ You can invoke skills in the Antigravity App in two ways:
 
 Autonomous invocation: The agent automatically reads and follows relevant skills based on your prompt.
 Manual slash command: Type /<skill-name> in the message box to explicitly invoke a skill.
+Next steps
+Section titled “Next steps”
+Prompting and instructions: See how to layer rules, reusable skills, and focused turn prompts.
+Rules: Set persistent workspace constraints and coding standards.
+Learn command (/learn): Turn hard-won fixes from a session into reusable skills and rules.
 Previous
 Sidecars
 Next
-IDE workflows
+Build plugins
 About Google
 Google Products
 Privacy
