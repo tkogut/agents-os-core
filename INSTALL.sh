@@ -411,7 +411,7 @@ echo ""
 echo "ℹ️  Aby aktywować os-init i os-add-skill w bieżącym terminalu:"
 echo "   source ~/.bashrc.d/antigravity"
 
-# 5b. Konfiguracja środowiska CLI & Voice (Antigravity CLI + placeholder Claude CLI)
+# 5b. Konfiguracja środowiska CLI & Voice (Antigravity CLI; Claude CLI w kroku 5c)
 echo "🎙️ Konfiguracja środowiska CLI & Voice (Antigravity CLI)..."
 AGY_CLI_DIR="$HOME/.gemini/antigravity-cli"
 AGY_KEYBINDINGS="$AGY_CLI_DIR/keybindings.json"
@@ -456,8 +456,35 @@ if ! command -v pactl &> /dev/null || ! command -v sox &> /dev/null; then
     echo "ℹ️  Opcjonalne narzędzia audio dla diagnostyki głosu: sudo apt-get install -y pulseaudio-utils sox"
 fi
 
-# TODO(claude-cli): Do uzupełnienia przez Claude Code w drugiej sesji —
-# dodać automatyczną konfigurację i weryfikację funkcji Voice dla Claude CLI.
+# 5c. Claude Code CLI — Voice (/voice): weryfikacja środowiska. Ustawienia (~/.claude/settings.json)
+# zapisuje sam Claude Code po /voice i /config — skrypt ich nie modyfikuje. Wartości zmiennych nie są wypisywane.
+echo "🎙️ Weryfikacja środowiska Voice dla Claude Code CLI..."
+if command -v claude &> /dev/null; then
+    echo "✓ Wykryto Claude Code CLI ($(claude --version 2>/dev/null | head -n 1))."
+    if grep -qi microsoft /proc/version 2>/dev/null; then
+        if [ -S "/mnt/wslg/PulseServer" ]; then
+            echo "✓ WSLg PulseAudio dostępny dla dyktowania Claude CLI."
+        else
+            echo "⚠️  Brak /mnt/wslg/PulseServer: /voice w Claude CLI wymaga WSL2 z WSLg (WSL1 -> Claude Code natywnie w Windows)."
+        fi
+        if ! command -v rec &> /dev/null || ! dpkg -s libsox-fmt-pulse &> /dev/null; then
+            echo "ℹ️  Rejestrator dla /voice w WSL: sudo apt install sox libsox-fmt-pulse"
+        else
+            echo "✓ SoX z backendem PulseAudio (rec + libsox-fmt-pulse) zainstalowany."
+        fi
+    elif [ "$(uname -s)" = "Linux" ] && ! command -v rec &> /dev/null && ! command -v arecord &> /dev/null; then
+        echo "ℹ️  Zapasowy rejestrator dla /voice: sudo apt-get install sox (lub alsa-utils)"
+    fi
+    if [ -n "${ANTHROPIC_API_KEY:-}" ] || [ -n "${ANTHROPIC_AUTH_TOKEN:-}" ]; then
+        echo "⚠️  Ustawiona zmienna ANTHROPIC_API_KEY / ANTHROPIC_AUTH_TOKEN: dyktowanie Claude CLI wymaga logowania claude.ai (/login) bez tych zmiennych."
+    fi
+    if [ -n "${SSH_CONNECTION:-}" ]; then
+        echo "ℹ️  Sesja SSH: dyktowanie Claude CLI wymaga lokalnego mikrofonu (niedostępne przez SSH)."
+    fi
+    echo "   Aktywacja: w sesji claude wpisz /voice (hold: przytrzymaj Space; /voice tap = tryb toggle); język: /config -> language (np. pl)."
+else
+    echo "ℹ️  Claude Code CLI nie jest zainstalowany — pomijam weryfikację Voice."
+fi
 
 # 6. Autoryzacja i logowanie do usług CLI (tylko w trybie interaktywnym)
 if [ -t 0 ]; then
@@ -523,5 +550,8 @@ echo "    - Rozmowa Live: /voice live (F6 start/mute, F7 koniec); jednorazowo /l
 echo "    - Terminal IDE bez mrugania: uruchom w agy '/config' -> Rendering Mode -> always (altScreenMode)"
 echo "    - Błąd zajętego strumienia: sprawdź osierocone 'agy --hub' (PPID=1) przez 'ps -ef | grep agy'"
 echo "  • Claude Code CLI (claude):"
-echo "    - [TODO — druga sesja Claude Code]: uzupełnić instrukcję konfiguracji i uruchamiania Voice dla Claude CLI"
+echo "    - Aktywacja: /voice (zapis w ~/.claude/settings.json: voice.enabled, voice.mode); wymaga logowania claude.ai (/login)"
+echo "    - Skrót: Space — hold (przytrzymaj, mów, puść) lub /voice tap (toggle); Esc anuluje; rebind: voice:pushToTalk w ~/.claude/keybindings.json"
+echo "    - Język dyktowania: /config -> language (np. pl); WSL: WSLg + sudo apt install sox libsox-fmt-pulse, potem restart claude"
+echo "    - Terminal IDE bez autorepeat (hold wpisuje 1-2 spacje): przełącz na /voice tap"
 echo "===================================================================="

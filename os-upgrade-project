@@ -711,10 +711,13 @@ else
 - **Troubleshooting:** przy błędzie `another session on this account is already using voice input` sprawdź osierocone procesy `agy --hub` (`PPID=1`) przez `ps -ef | grep agy`; przy braku uprawnień dyktowania wykonaj jednorazowo `/logout` i zaloguj się ponownie.
 
 ### Claude Code CLI (`claude`)
-<!-- TODO(claude-cli): Do uzupełnienia przez Claude Code w drugiej sesji -->
-> **TODO (Claude Code — druga sesja):** Dodać instrukcję konfiguracji i uruchamiania funkcji **Voice** dla **Claude CLI** (wymagania WSL2/audio, skrót klawiszowy, konfiguracja, troubleshooting).
+- **Środowisko:** logowanie **claude.ai** (`/login`; nie działa z `ANTHROPIC_API_KEY` / `ANTHROPIC_AUTH_TOKEN` / `apiKeyHelper` / Bedrock / Vertex), lokalny mikrofon (nie przez SSH ani w chmurze), WSL2 z WSLg (`/mnt/wslg/PulseServer`; WSL1 → natywny Windows), na WSL `sudo apt install sox libsox-fmt-pulse`.
+- **Aktywacja:** `/voice` (lub `/voice hold` | `/voice tap` | `/voice off`); zapis w `~/.claude/settings.json`: `{"voice": {"enabled": true, "mode": "hold"}, "language": "pl"}` (opcjonalnie `"autoSubmit": true` w `voice`).
+- **Skrót:** domyślnie **`Space`** — `hold`: przytrzymaj, mów, puść; `tap`: stuknij = start, ponownie = stop (na pustym prompcie); `Esc` / `Ctrl + C` = anulowanie. Inny klawisz: `~/.claude/keybindings.json` → `{"bindings": [{"context": "Chat", "bindings": {"meta+k": "voice:pushToTalk"}}]}` (w `hold` bez gołych liter).
+- **Język:** `/config` → `language` (np. `pl`; pusty = angielski). Dźwięk idzie do Anthropic do transkrypcji — nie dyktuj sekretów ani PII.
+- **Troubleshooting:** `could not find a working audio recorder in WSL` → `sudo apt install sox libsox-fmt-pulse`, test `rec -q /tmp/t.wav trim 0 2`, restart `claude`; `hold` wpisuje tylko 1–2 spacje (brak autorepeat w terminalu IDE) → `/voice tap`; `No audio detected` → mikrofon i jego uprawnienia w Windows.
 VOICE_AGENTS_EOF
-        echo -e "${GREEN}   ✓ Dopisano sekcję 'Środowisko CLI & Voice' (Antigravity CLI + TODO Claude CLI) do AGENTS.md.${NC}"
+        echo -e "${GREEN}   ✓ Dopisano sekcję 'Środowisko CLI & Voice' (Antigravity CLI + Claude CLI) do AGENTS.md.${NC}"
     fi
 fi
 
@@ -804,8 +807,61 @@ if "voice.start_dictation" not in data:
     print(f"   ✓ Skonfigurowano dyktowanie Antigravity CLI (Ctrl+Space) w {path}")
 PYEOF
 
-# TODO(claude-cli): Do uzupełnienia przez Claude Code w drugiej sesji —
-# dodać konfigurację / weryfikację funkcji Voice dla Claude CLI przy upgrade projektu.
+# Claude Code CLI — Voice (/voice): weryfikacja środowiska. Ustawienia (~/.claude/settings.json)
+# zapisuje sam Claude Code po /voice i /config — skrypt ich nie modyfikuje. Wartości zmiennych nie są wypisywane.
+echo -e "   🎙️ Weryfikacja środowiska Voice dla Claude Code CLI..."
+if command -v claude &> /dev/null; then
+    echo -e "   ✓ Wykryto Claude Code CLI ($(claude --version 2>/dev/null | head -n 1))."
+    if grep -qi microsoft /proc/version 2>/dev/null; then
+        if [ -S "/mnt/wslg/PulseServer" ]; then
+            echo -e "   ✓ WSLg PulseAudio dostępny dla dyktowania Claude CLI."
+        else
+            echo -e "   ⚠️  Brak /mnt/wslg/PulseServer: /voice w Claude CLI wymaga WSL2 z WSLg (WSL1 -> Claude Code natywnie w Windows)."
+        fi
+        if ! command -v rec &> /dev/null || ! dpkg -s libsox-fmt-pulse &> /dev/null; then
+            echo -e "   ℹ️  Rejestrator dla /voice w WSL: sudo apt install sox libsox-fmt-pulse"
+        else
+            echo -e "   ✓ SoX z backendem PulseAudio (rec + libsox-fmt-pulse) zainstalowany."
+        fi
+    elif [ "$(uname -s)" = "Linux" ] && ! command -v rec &> /dev/null && ! command -v arecord &> /dev/null; then
+        echo -e "   ℹ️  Zapasowy rejestrator dla /voice: sudo apt-get install sox (lub alsa-utils)"
+    fi
+    if [ -n "${ANTHROPIC_API_KEY:-}" ] || [ -n "${ANTHROPIC_AUTH_TOKEN:-}" ]; then
+        echo -e "   ⚠️  Ustawiona zmienna ANTHROPIC_API_KEY / ANTHROPIC_AUTH_TOKEN: dyktowanie Claude CLI wymaga logowania claude.ai (/login) bez tych zmiennych."
+    fi
+    if [ -n "${SSH_CONNECTION:-}" ]; then
+        echo -e "   ℹ️  Sesja SSH: dyktowanie Claude CLI wymaga lokalnego mikrofonu (niedostępne przez SSH)."
+    fi
+    echo -e "      Aktywacja: w sesji claude wpisz /voice (hold: przytrzymaj Space; /voice tap = tryb toggle); język: /config -> language (np. pl)."
+else
+    echo -e "   ℹ️  Claude Code CLI nie jest zainstalowany — pomijam weryfikację Voice."
+fi
+
+# Migracja: projekty z placeholderem TODO(claude-cli) w AGENTS.md dostają sekcję Claude CLI z szablonu Vault
+if grep -q "TODO(claude-cli)" "$TARGET_DIR/AGENTS.md" 2>/dev/null && [ -f "$VAULT_DIR/AGENTS.md" ]; then
+    python3 - "$TARGET_DIR/AGENTS.md" "$VAULT_DIR/AGENTS.md" << 'PYEOF' || echo -e "${YELLOW}   ⚠ Nie udało się zaktualizować sekcji Claude CLI w AGENTS.md (pomijam).${NC}"
+import re
+import sys
+
+target_path, vault_path = sys.argv[1], sys.argv[2]
+with open(vault_path, encoding="utf-8") as f:
+    vault = f.read()
+m = re.search(r"### Claude Code CLI \(`claude`\)\n.*?(?=\n---\n|\Z)", vault, re.S)
+if not m or "TODO(claude-cli)" in m.group(0):
+    sys.exit(0)
+section = m.group(0).rstrip("\n") + "\n"
+with open(target_path, encoding="utf-8") as f:
+    text = f.read()
+pattern = re.compile(r"### Claude Code CLI \(`claude`\)\n<!-- TODO\(claude-cli\).*?-->\n> \*\*TODO \(Claude Code[^\n]*\n")
+new_text, n = pattern.subn(lambda _m: section, text, count=1)
+new_text = new_text.replace("Claude CLI: TODO w drugiej sesji. |",
+                            "Claude CLI: `/voice` (`Space`: `hold` / `tap`), `~/.claude/settings.json` (`voice`, `language`), logowanie claude.ai, WSLg + `sox libsox-fmt-pulse`. |")
+if n and new_text != text:
+    with open(target_path, "w", encoding="utf-8") as f:
+        f.write(new_text)
+    print("   ✓ Uzupełniono sekcję 'Claude Code CLI (Voice)' w AGENTS.md (zastąpiono placeholder TODO).")
+PYEOF
+fi
 
 echo -e "\n${GREEN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 echo -e "${GREEN}✅ PROJEKT ZAAKTUALIZOWANY DO AGENTS-OS v7.1 SWARM:${NC} $TARGET_DIR"
@@ -819,7 +875,7 @@ echo -e "   • Natywne hooki Claude Code: .claude/settings.json (re-grounding +
 echo -e "   • Parametry Git: pull.rebase=true, merge.conflictstyle=diff3"
 echo -e "   • Claude Code skille: .claude/skills/* (${SKILLS_COUNT} aktywnych symlinków, w tym deploy-to-vps)"
 echo -e "   • Pamięć maszynowa: .agents/MEMORY.md"
-echo -e "   • Środowisko CLI & Voice: Antigravity CLI (Ctrl+Space toggle, /config -> altScreenMode=always); Claude CLI [TODO — druga sesja]"
+echo -e "   • Środowisko CLI & Voice: Antigravity CLI (Ctrl+Space toggle, /config -> altScreenMode=always); Claude CLI (/voice: Space hold / tap, /config -> language, WSL: sox libsox-fmt-pulse)"
 echo -e "${GREEN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 echo -e "${YELLOW}📋 CO ZROBIĆ TERAZ (ZATWIERDZENIE ZMIAN W GIT):${NC}"
 echo -e "   ${YELLOW}⚠️  UWAGA: Strażnik architektury Swarm (R-ROLE-01) blokuje commity z rolą 'coordinator'.${NC}"
