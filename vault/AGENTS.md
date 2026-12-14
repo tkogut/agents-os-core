@@ -53,6 +53,24 @@ Ten projekt jest zarządzany w standardzie **AGENTS-OS v7.1 Swarm Edition**. Zap
 | Cykl życia sesji i hooki | `.claude/settings.json`, `.agents/hooks.json` | Automatyczny pull rebase na SessionStart i zrzut stanu pamięci na SessionEnd (z blokadą puszy na main/master). |
 | Handshake protocol | `scripts/generate-handshake.py`, `scripts/validate-handshakes.py`, `.agents/swarm/` | Po implementacji wygeneruj handshake Builder (`--role builder --conversation-id <uuid> --status SUCCESS`). |
 | Architektura skilli | `.agents/specs/awesome-skills-catalog.md` | Tier 1 w `.agents/skills/`, Tier 2 w rejestrze pasywnym; instalacja Just-In-Time przez `os-add-skill`. |
+| Środowisko CLI & Voice (Antigravity / Claude) | `~/.gemini/antigravity-cli/keybindings.json`, `~/.claude/settings.json`, `~/.claude/keybindings.json`, `/config` | Antigravity CLI (`agy`): dyktowanie `Ctrl+Space` (toggle, zamiast `F5`), `altScreenMode=always`, WSLg audio (`RDPSource`, `sox`), czyszczenie osieroconych `agy --hub`. Claude CLI: `/voice` (`Space`: `hold` / `tap`), `~/.claude/settings.json` (`voice`, `language`), logowanie claude.ai, WSLg + `sox libsox-fmt-pulse`. |
+
+---
+
+## 🎙️ Środowisko CLI & Voice (Antigravity CLI vs Claude CLI)
+
+### Antigravity CLI (`agy`)
+- **Środowisko:** `agy` (`1.5.30+`), WSLg PulseAudio (`PULSE_SERVER=unix:/mnt/wslg/PulseServer`, `RDPSource`, `pactl`, `sox`), pluginy `~/.gemini/config/plugins/{caveman,agents-os-local}`.
+- **Dyktowanie głosem:** standardowy skrót **`Ctrl + Space`** w `~/.gemini/antigravity-cli/keybindings.json` (`{"voice.start_dictation": ["ctrl+space"]}`, omija `F5` przechwytywane przez debugger IDE). Tryb **toggle** (nie przytrzymywać): raz `Ctrl + Space` = start, `Enter` lub `Ctrl + Space` = stop i wstawienie tekstu, `Esc` = anulowanie. Rozmowa Live: `/voice live` (`F6` start/mute, `Shift + F6` mute, `F7` koniec).
+- **TUI bez mrugania w terminalu IDE:** `/config` → **Rendering Mode** (`altScreenMode`) → **`always`** (ustawia użytkownik; `settings.json` jest chroniony granicą systemu).
+- **Troubleshooting:** przy błędzie `another session on this account is already using voice input` sprawdź osierocone procesy `agy --hub` (`PPID=1`) przez `ps -ef | grep agy`; przy braku uprawnień dyktowania wykonaj jednorazowo `/logout` i zaloguj się ponownie.
+
+### Claude Code CLI (`claude`)
+- **Środowisko:** logowanie **claude.ai** (`/login`; nie działa z `ANTHROPIC_API_KEY` / `ANTHROPIC_AUTH_TOKEN` / `apiKeyHelper` / Bedrock / Vertex), lokalny mikrofon (nie przez SSH ani w chmurze), WSL2 z WSLg (`/mnt/wslg/PulseServer`; WSL1 → natywny Windows), na WSL `sudo apt install sox libsox-fmt-pulse`.
+- **Aktywacja:** `/voice` (lub `/voice hold` | `/voice tap` | `/voice off`); zapis w `~/.claude/settings.json`: `{"voice": {"enabled": true, "mode": "hold"}, "language": "pl"}` (opcjonalnie `"autoSubmit": true` w `voice`).
+- **Skrót:** domyślnie **`Space`** — `hold`: przytrzymaj, mów, puść; `tap`: stuknij = start, ponownie = stop i wysłanie promptu przy ≥ 3 słowach (start tylko na pustym prompcie); `Esc` / `Ctrl + C` = anulowanie. Inny klawisz: `~/.claude/keybindings.json` → `{"bindings": [{"context": "Chat", "bindings": {"meta+k": "voice:pushToTalk"}}]}` (w `hold` bez gołych liter).
+- **Język:** `/config` → `language` (np. `pl`; pusty = angielski). Dźwięk idzie do Anthropic do transkrypcji — nie dyktuj sekretów ani PII.
+- **Troubleshooting:** `could not find a working audio recorder in WSL` → `sudo apt install sox libsox-fmt-pulse`, test `rec -q /tmp/t.wav trim 0 2`, restart `claude`; `hold` wpisuje tylko 1–2 spacje (brak autorepeat w terminalu IDE) → `/voice tap`; `No audio detected` → mikrofon i jego uprawnienia w Windows.
 
 ---
 

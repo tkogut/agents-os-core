@@ -57,7 +57,69 @@ AGENTS-OS v7.1 is a coordination, knowledge-integration and containerization fra
 | Claude Code slash commands | `.claude/commands/*.md` | Five core commands shipped today: `/worktree-init`, `/handshake`, `/qa-gate`, `/commit`, `/grill-me`. |
 | om-* agent pipeline (PR review, issue triage, spec writing) | `.ai/agentic.config.json`, `.ai/trackers/github.md`, `.ai/browsers/agent-browser.md`, `SDLC.md` | `tracker=github`, `browser=agent-browser`, `qaGate=true`, full label taxonomy. This config block lives additively alongside the repo's own `project`/`pipeline`/`swarm`/`context`/`evaluator` keys in the same JSON file — the two schemas coexist by convention, not by a shared spec. |
 | Second Brain & DPA Governance (`sejf-tk`, Gemini vs Claude) | `scripts/guard_confidential_gemini.py`, `scripts/publish_knowledge_to_vault.py`, `global_skills/second-brain/SKILL.md`, `global_skills/os-publish-knowledge/SKILL.md` | Gemini consumer (bez DPA) ma twardy zakaz dostępu do `confidential: true`, `Firma/`, `raw/notes/` oraz recursive search (przekierowanie do Claude Code). Prywatny cache ISO 27001 (`~/.cache/agents-os-core/`, 0700/0600) z sumą SHA-256. Zero full-disk probing (tylko config/env/default). Hierarchia ścieżki: parametr CLI -> `OBSIDIAN_VAULT_PATH` -> `.ai/agentic.config.json` -> wartość domyślna (`/mnt/c/Users/tkogut/Documents/sejf_tk`). Na innej maszynie (np. VPS, inny laptop bez domyślnej ścieżki WSL) WYMAGANE jest ustawienie zmiennej środowiskowej `OBSIDIAN_VAULT_PATH` lub wpisu w configu; brak ścieżki skutkuje natychmiastowym fail-closed (blokada bez skanowania dysku). Plik na ścieżce hooka (`.agents/scripts/guard_confidential_gemini.py`) musi być fizyczną kopią (nie symlinkiem) identyczną z `scripts/`. Bezpieczna publikacja z `.agents/specs/knowledge/` do `raw/notes` przez `publish_knowledge_to_vault.py` / `/os-publish-knowledge` (skan PII/sekretów, zakaz nadpisywania, automatyczny scaffolding INGEST z flagą `--ingest`). Strażnik jest zarejestrowany w `.gemini/hooks.json`, `.antigravity/hooks.json` i `.agents/hooks.json` (test: `tests/test_guard_confidential_gemini.py`, rejestracja i kopie). Gemini (bez DPA) czyta wyłącznie `index-public.md` (indeks bez stron poufnych, stempel 24 h); odczyt `index.md` i `wiki/overview.md` jest blokowany; `rg`/`ag`/`ack`/`git grep` po vaulcie traktowane jak wyszukiwanie rekurencyjne. Zakaz zapisu w vaulcie dla Gemini to polityka bez blokady technicznej. Claude Code i Claude Desktop (konto MIW Group, DPA): stała zgoda na czytanie stron poufnych (vault `AGENTS.md` pkt 6). Skaner `scripts/scan_confidential_leaks.py` (QA gate) wykrywa frazy kontrolne `CANARY-SB-` i wzorce sekretów w `.agents/MEMORY.md`, `.agents/task.md` i handshake'ach. |
+| Środowisko CLI & Voice (Antigravity CLI / Claude CLI) | `INSTALL.sh`, `os-upgrade-project`, `~/.gemini/antigravity-cli/keybindings.json`, `~/.claude/settings.json`, `~/.claude/keybindings.json` | Antigravity CLI (`agy`): dyktowanie `Ctrl+Space` (toggle, zamiast `F5` przechwytywanego przez IDE), `altScreenMode: "always"` przez `/config`, WSLg audio (`PULSE_SERVER`, `RDPSource`, `sox`), czyszczenie osieroconych `agy --hub` (`PPID=1`). Claude CLI (`claude`): `/voice` (`hold` = przytrzymaj `Space`, `tap` = toggle), `~/.claude/settings.json` (`voice`, `language`), rebind `voice:pushToTalk` w `~/.claude/keybindings.json`, logowanie claude.ai, WSLg + `sox libsox-fmt-pulse`. |
 | Tests | `execution/test_bootstrap.sh`, `scripts/validate-handshakes.py` | The bootstrap end-to-end test creates throwaway **public** GitHub repos as a side effect. If a run aborts mid-test, clean up manually — the default `gh` token has no `delete_repo` scope. |
+
+---
+
+## 🎙️ Środowisko CLI & Voice (Antigravity CLI vs Claude CLI)
+
+Standard konfiguracji stanowiska WSL2/Linux, aby agenty na różnych maszynach pracowały na tym samym środowisku z identycznymi możliwościami (w tym dyktowaniem głosem).
+
+### Antigravity CLI (`agy`)
+- **Wymagane środowisko (baseline):**
+  - `agy` (`1.5.30+`), `Python 3.12+` (`pytest`), `Node 24+` / `npm 11+`, `git`
+  - Audio WSLg: `PULSE_SERVER=unix:/mnt/wslg/PulseServer`, źródło `RDPSource` (`pactl list short sources`), `sox`
+  - Pluginy w `~/.gemini/config/plugins/`: `caveman`, `agents-os-local` (68 globalnych slash-komend generowanych przez `INSTALL.sh` / `scripts/generate_commands.py`)
+- **Dyktowanie głosem (`voice.start_dictation`):**
+  - Domyślny klawisz `F5` jest przechwytywany przez VS Code / Antigravity IDE (*Start Debugging*). Standard harnessu mapuje dyktowanie na **`Ctrl + Space`** w `~/.gemini/antigravity-cli/keybindings.json` (konfigurowane przez `INSTALL.sh` i `os-upgrade-project`):
+    ```json
+    {
+      "voice.start_dictation": ["ctrl+space"]
+    }
+    ```
+  - **Obsługa (tryb toggle — nie przytrzymywać klawisza):** raz `Ctrl + Space` → start nagrywania; `Enter` lub ponownie `Ctrl + Space` → stop i wstawienie tekstu do promptu; `Esc` → anulowanie.
+  - **Rozmowa Live:** `/voice live` lub `F6` (start / przełączenie wyciszenia; dedykowane wyciszenie: `Shift + F6`, koniec: `F7`).
+- **Renderowanie TUI bez mrugania w terminalu IDE:**
+  - W `/config` ustaw **Rendering Mode** (`altScreenMode`) na **`always`** (alternate screen). Plik `~/.gemini/antigravity-cli/settings.json` jest chroniony granicą systemu — zmianę wykonuje użytkownik przez `/config`.
+- **Troubleshooting głosu (WSL / IDE):**
+  - Błąd `another session on this account is already using voice input`: sprawdź `ps -ef | grep agy` pod kątem osieroconych procesów `agy --hub` (`PPID=1`), ubij je po potwierdzeniu użytkownika; jeśli blokada nie znika → `/logout` i ponowne logowanie (odnawia uprawnienia OAuth do transkrypcji).
+  - Błąd mrugania / przeskakiwania linii przy `Connecting...`: upewnij się, że nie przytrzymujesz `Ctrl + Space` (autorepeat) oraz że `altScreenMode` to `always`.
+
+### Claude Code CLI (`claude`)
+- **Wymagane środowisko (baseline):**
+  - `claude` zalogowany kontem **claude.ai** (`/login`). Dyktowanie nie działa przy `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, `apiKeyHelper` ani przez Bedrock / Vertex / Foundry — te zmienne nadpisują logowanie claude.ai, usuń je ze środowiska sesji.
+  - Lokalny mikrofon: dyktowanie **nie działa** w sesji SSH, w sesjach chmurowych ani w VS Code Remote / Dev Container / Codespaces.
+  - WSL: wymagany **WSL2 z WSLg** (gniazdo `/mnt/wslg/PulseServer`, `PULSE_SERVER=unix:/mnt/wslg/PulseServer`). WSL1 nieobsługiwany — uruchom Claude Code natywnie w Windows.
+  - Nagrywanie: wbudowany moduł natywny; na Linux/WSL zapasowo `rec` (SoX) lub `arecord` (ALSA). Na WSL: `sudo apt install sox libsox-fmt-pulse` (sam `sox` instaluje tylko backend ALSA, który w WSL nie działa — brak `/dev/snd`).
+- **Aktywacja:** w sesji `claude` wpisz `/voice` (przełącza i sprawdza mikrofon) albo `/voice hold` | `/voice tap` | `/voice off`. Stan zapisuje się w `~/.claude/settings.json`:
+  ```json
+  {
+    "voice": { "enabled": true, "mode": "hold" },
+    "language": "pl"
+  }
+  ```
+  Opcjonalnie `"autoSubmit": true` w obiekcie `voice` (wysyła prompt po zwolnieniu klawisza, gdy transkrypcja ma ≥ 3 słowa). Starszy klucz `voiceEnabled` — nie używać w nowych konfiguracjach.
+- **Skrót klawiszowy:** domyślnie **`Space`**.
+  - Tryb `hold` (domyślny): przytrzymaj `Space`, mów, puść → tekst trafia do promptu.
+  - Tryb `tap` (toggle): stuknij `Space` raz = start, ponownie = stop (przy ≥ 3 słowach wysyła). Działa tylko na pustym prompcie.
+  - `Esc` lub `Ctrl + C` anuluje nagranie.
+  - Zmiana klawisza w `~/.claude/keybindings.json` (zastępuje `Space`):
+    ```json
+    { "bindings": [ { "context": "Chat", "bindings": { "meta+k": "voice:pushToTalk" } } ] }
+    ```
+    W trybie `hold` nie przypisuj gołej litery (wykrywanie przytrzymania opiera się na autorepeat); `Caps Lock` nie jest obsługiwany.
+- **Język dyktowania:** klucz `language` (`/config` lub `settings.json`), np. `"pl"`; pusty = angielski. Obsługiwane m.in. `pl`, `en`, `de`, `uk`, `cs`; nieobsługiwany kod → angielski z ostrzeżeniem przy `/voice`.
+- **Prywatność (ISO 27001):** dźwięk jest przesyłany do Anthropic do transkrypcji (nie lokalnie; nie zużywa tokenów). Nie dyktuj sekretów, haseł ani danych osobowych.
+- **Troubleshooting (WSL / terminal IDE):**
+  - `Voice mode could not find a working audio recorder in WSL` → `sudo apt install sox libsox-fmt-pulse`, sprawdź `ls -la /mnt/wslg/PulseServer` i `sox -h | grep "AUDIO DEVICE DRIVERS"` (powinno być `pulseaudio`), test `rec -q /tmp/t.wav trim 0 2`, potem **uruchom `claude` ponownie** i wpisz `/voice`.
+  - `Voice mode needs SoX to record` (Linux) → `sudo apt-get install sox`.
+  - `hold` nic nie robi albo wpisuje tylko 1–2 spacje → terminal (częste w terminalu IDE) nie wysyła autorepeat → przełącz na `/voice tap`.
+  - `tap` wpisuje spację → prompt nie jest pusty; wyślij lub wyczyść go.
+  - `No audio detected from microphone` → w Windows: *Ustawienia → Prywatność → Mikrofon* (dostęp aplikacji) i *Dźwięk* (właściwe urządzenie domyślne, niewyciszone).
+  - `No speech detected` → sprawdź `language`, mów bliżej mikrofonu.
+  - `Voice input is failing repeatedly and has been paused` → odczekaj ok. 10 s.
+  - `Voice mode is disabled by your organization's policy` → decyzja administratora organizacji.
 
 ---
 
