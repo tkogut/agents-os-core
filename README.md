@@ -80,6 +80,12 @@ gh auth login
 source ~/.bashrc.d/antigravity
 ```
 
+### 🎙️ Środowisko CLI & Voice (opcjonalnie — WSL2/WSLg)
+`INSTALL.sh` automatycznie konfiguruje skrót dyktowania Antigravity CLI (`Ctrl + Space` w `~/.gemini/antigravity-cli/keybindings.json`) i diagnozuje warstwę audio dla **`agy`** oraz **Claude Code CLI (`claude`)**:
+- **Wspólny zestaw audio WSL2/WSLg:** `sudo apt install pulseaudio-utils sox libsox-fmt-pulse`
+- **Antigravity CLI (`agy`):** dyktowanie `Ctrl + Space` (tryb toggle), Rozmowa Live `/voice live` (`F6` start/mute, `Shift + F6` mute, `F7` koniec), terminal IDE bez mrugania: `/config` → `altScreenMode` → `always`.
+- **Claude Code CLI (`claude`):** `/voice` (`Space` w trybie `hold` lub `/voice tap` z auto-wysyłaniem przy ≥ 3 słowach), język `/config` → `language` (np. `pl`), wymaga logowania `claude.ai` (`/login`). Pełna specyfikacja w `AGENTS.md`.
+
 ---
 
 ## 4. `os-init` — Tworzenie projektu (Antigravity IDE)
@@ -93,7 +99,7 @@ os-init nazwa-projektu
 ### Co dzieje się automatycznie:
 1. 📦 Tworzy katalog: `~/projects/nazwa-projektu`
 2. 🛡️ Kopiuje strukturę **Vault (Złoty Standard)** wraz z 70+ skillami.
-3. 📝 Konfiguruje `.gitattributes` (`merge=union` dla plików pamięci i zadań).
+3. 📝 Konfiguruje `.gitattributes` (`merge=union` wyłącznie dla plików pamięci `MEMORY.md`).
 4. ⚙️ Ustawia lokalne parametry Git: `pull.rebase=true` oraz `merge.conflictstyle=diff3`.
 5. 🔀 Inicjalizuje lokalne repozytorium Git i tworzy initial commit.
 6. 🐙 Tworzy publiczne repozytorium na GitHubie (`github.com/<user>/nazwa-projektu`).
@@ -133,12 +139,12 @@ os-upgrade-project ~/projects/stary-projekt
 ```
 
 Skrypt automatycznie:
-- Wdraża reguły `.gitattributes` (`merge=union` dla `MEMORY.md` i `task.md`).
+- Wdraża reguły `.gitattributes` (`merge=union` wyłącznie dla `MEMORY.md` i usuwa błędne `merge=union` z `task.md`).
 - Ustawia parametry `pull.rebase=true` i `merge.conflictstyle=diff3`.
 - Wdraża natywne hooki cyklu życia (`SessionStart` pull / `SessionEnd` auto state-dump) i bramki PreToolUse (strażnik poufności Second Brain, strażnik Coordinatora). Pliki `hooks.json` są **scalane, nie nadpisywane**: własne wpisy projektu zostają, brakujące zarządzane są dodawane. `--refresh-hooks` podmienia tylko wpisy zarządzane (po kopii `*.bak`).
 - Odświeża strażników w `scripts/` (`guard_confidential_gemini.py`, `guard_coordinator_pretool.py`), gdy różnią się od źródła, i dostarcza skaner `scripts/scan_confidential_leaks.py`.
-- Tworzy dowiązania symboliczne do 63+ skilli w `.claude/skills/`.
-- Inicjalizuje standard pamięci maszynowej `.agents/MEMORY.md` (v0.42.1).
+- Tworzy dowiązania symboliczne do aktywnych skilli w `.claude/skills/`.
+- Inicjalizuje standard pamięci maszynowej `.agents/MEMORY.md` (v0.42.1) i propaguje standard **CLI & Voice** do `AGENTS.md` (z konfiguracją `Ctrl+Space` dla `agy` oraz zwięzłą diagnostyką audio WSL dla `agy` i `claude`, gdy są w `PATH`).
 
 ---
 
@@ -247,6 +253,7 @@ git push
 | Błędy merge w `MEMORY.md` | Brak reguły union w `.gitattributes` | Uruchom `os-upgrade-project` |
 | Claude Code nie widzi skilli | Brak dowiązań w `.claude/skills/` | Uruchom `os-upgrade-project` lub `bash INSTALL.sh` |
 | Explorer zawiesza się przy `\\wsl.localhost` | Znany błąd sieciowy WSL2 | W PowerShell uruchom `wsl --shutdown` |
+| Brak nagrywania głosu w WSL (`agy` / `claude`) | Brak backendu PulseAudio dla SoX lub `F5` przechwytywane przez IDE | `sudo apt install pulseaudio-utils sox libsox-fmt-pulse`, w `agy` używaj `Ctrl+Space`, w `claude` w terminalu IDE przełącz na `/voice tap` |
 
 ---
 

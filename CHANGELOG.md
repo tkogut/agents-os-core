@@ -7,13 +7,24 @@ Dokumentującą:
 - Pełną integrację z bazą 1400+ skilli z repozytorium sickn33.
 - Integrację 41 skilli Open-Mercato SDLC & Product Discovery oraz architektury Cezar Runtime.
 
-## [Unreleased]
+## [7.1.1-swarm] - 2026-12-14
 
-### 🔧 Skill `os-publish-knowledge`
-- Instrukcja dla agenta nie każe już używać `--ingest` (dry-run i `--apply` bez niego); `--ingest` zarezerwowany dla sesji redaktora wiki w vaulcie (zasada jednego pisarza, vault `AGENTS.md` pkt 8-9; spójne z planem second-brain). Dodano opis `--source` dla projektów bez `.agents/specs/knowledge/`.
+### 🎙️ Środowisko CLI & Voice (`agy` + Claude CLI, PR #63)
+- 🗣️ **Standard CLI & Voice (`AGENTS.md`, `vault/AGENTS.md`)**: ujednolicona dokumentacja konfiguracji i obsługi dyktowania głosem dla **Antigravity CLI (`agy`)** (`Ctrl + Space` toggle w `~/.gemini/antigravity-cli/keybindings.json` zamiast `F5`, Rozmowa Live `/voice live` z `F6` start/mute, `Shift + F6` mute i `F7` koniec, `altScreenMode: "always"` przez `/config`, obsługa osieroconych procesów `agy --hub`) oraz **Claude Code CLI (`claude`)** (`/voice` `hold`/`tap`/`off`, `Space` z auto-wysyłaniem w `tap` przy ≥ 3 słowach, rebind `voice:pushToTalk` w `~/.claude/keybindings.json`, `~/.claude/settings.json` `voice` + `language`, wymóg logowania `claude.ai`).
+- 🔊 **Kanoniczny zestaw audio dla WSL2/WSLg**: jedna wspólna komenda dla obu CLI — `sudo apt install pulseaudio-utils sox libsox-fmt-pulse` (sam `sox` w WSL instaluje wyłącznie backend ALSA bez `/dev/snd`).
+- ⚙️ **`INSTALL.sh` (kroki 5b i 5c)**: idempotentna konfiguracja `keybindings.json` dla `agy` oraz pełna, rozdzielona dla WSL vs natywnego Linuksa diagnostyka warstwy audio i zmiennych dla `agy` i `claude` (read-only, bez modyfikacji `settings.json` i bez wypisywania wartości zmiennych środowiskowych).
+- 🔄 **`os-upgrade-project`**: konfiguracja/diagnostyka `agy` i `claude` uruchamiana wyłącznie pod guardami `command -v` (cisza bez narzędzia w `PATH`), wypisywanie tylko realnych problemów lub jednej linii gotowości, ostrzeżenia przy uszkodzonym `keybindings.json`, propagacja sekcji CLI & Voice do `AGENTS.md` (heredoc `VOICE_AGENTS_EOF` identyczny z `vault/AGENTS.md`) oraz automatyczna migracja starszych placeholderów `TODO(claude-cli)`.
 
-### 🔧 Instalator
-- `INSTALL.sh`: krok rozszerzenia Remote - WSL pokazuje rzeczywistą przyczynę błędu (dawniej `&>/dev/null`), podpowiada przy błędzie certyfikatu TLS, ma limit czasu 120 s i jest oznaczony jako opcjonalny; kod wyjścia instalatora bez zmian.
+### 🔄 Skille Open-Mercato & Wiedza (PR #59, #60)
+- 📦 Tygodniowa synchronizacja skilli i komend z `open-mercato/skills` (2026-11-23, #60) oraz notatka wiedzy `aktualizacja_ekosystemu_skilli_open_mercato_v7_1.md`.
+- 🐛 Naprawiono niezdefiniowaną zmienną `vault_dir` w `scripts/sync_upstream_om_skills.py` (#59).
+
+### 🔧 Skille, Instalator i Jakość Kodu (PR #55–#58, #64)
+- 📝 Przegląd treści specyfikacji pod wydanie `7.1.0-swarm` (#55).
+- 🔧 `INSTALL.sh`: krok rozszerzenia Remote - WSL pokazuje rzeczywistą przyczynę błędu (dawniej `&>/dev/null`), podpowiada przy błędzie certyfikatu TLS, ma limit czasu 120 s i jest oznaczony jako opcjonalny (#56).
+- 🔄 Synchronizacja komendy slash `second-brain` (#57).
+- 📚 Skill `os-publish-knowledge`: instrukcja dla agenta nie każe już używać `--ingest` (zarezerwowany dla sesji redaktora wiki w vaulcie — zasada jednego pisarza); dodano opis `--source` (#58).
+- 🧹 `scripts/sync-knowledge.sh`: poprawki zgodności z `shellcheck` (#64).
 
 ## [7.1.0-swarm] - 2026-11-09
 
