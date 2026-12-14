@@ -468,7 +468,7 @@ if command -v claude &> /dev/null; then
             echo "⚠️  Brak /mnt/wslg/PulseServer: /voice w Claude CLI wymaga WSL2 z WSLg (WSL1 -> Claude Code natywnie w Windows)."
         fi
         if ! command -v rec &> /dev/null || ! dpkg -s libsox-fmt-pulse &> /dev/null; then
-            echo "ℹ️  Rejestrator dla /voice w WSL: sudo apt install sox libsox-fmt-pulse"
+            echo "ℹ️  Audio WSL dla /voice (wspólny zestaw dla agy i claude): sudo apt install pulseaudio-utils sox libsox-fmt-pulse"
         else
             echo "✓ SoX z backendem PulseAudio (rec + libsox-fmt-pulse) zainstalowany."
         fi
