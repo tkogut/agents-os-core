@@ -25,12 +25,13 @@ STATE_FILES = {".agents/MEMORY.md", ".agents/task.md", "vault/.agents/MEMORY.md"
                "vault/HANDOFF.md"}
 # Pliki, w których klucz `version:` oznacza wersję systemu (w innych, np. SKILL.md, to wersja skilla).
 VERSION_KEY_FILES = {"agents.yaml", "vault/agents.yaml", "CLAUDE.md", "vault/CLAUDE.md", "vault/task.md"}
-ALLOW_LINE = re.compile(r"old_tmpl|bumped from|Historia|from `?6\.5")
+ALLOW_LINE = re.compile(r"old_tmpl|bumped from|Historia|from `?6\.5|\bnp\.\s*`?\d+\.\d+\.\d+-swarm|zaktualizowany dla wydania")
 PATTERNS = [
     re.compile(r"AGENTS-OS (?:Platform )?v(\d+\.\d+)"),
     re.compile(r"\bv(\d+\.\d+)-swarm\b"),
     re.compile(r"(?:^|\s)(?:Version|Wersja):\s*(\d+\.\d+)-swarm"),
 ]
+FULL_PATTERN = re.compile(r"\b(\d+\.\d+\.\d+-swarm)\b")
 KEY_PATTERN = re.compile(r"^version:\s*(\d+\.\d+)(?:-swarm)?\s*$")
 
 
@@ -50,6 +51,7 @@ class TestVersionConsistency(unittest.TestCase):
         m = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)-swarm", self.version)
         self.assertIsNotNone(m, f"VERSION musi mieć postać MAJOR.MINOR.PATCH-swarm, jest: {self.version!r}")
         self.short = f"{m.group(1)}.{m.group(2)}"
+        self.semver = f"{m.group(1)}.{m.group(2)}.{m.group(3)}"
 
     def scan(self, rel, only_first_line=False):
         problems = []
@@ -68,6 +70,9 @@ class TestVersionConsistency(unittest.TestCase):
             for f in found:
                 if f != self.short:
                     problems.append(f"{rel}:{n}: v{f} (oczekiwano v{self.short})")
+            for full in FULL_PATTERN.findall(line):
+                if full != self.version:
+                    problems.append(f"{rel}:{n}: {full} (oczekiwano {self.version})")
         return problems
 
     def test_all_live_files_use_current_version(self):
@@ -87,6 +92,11 @@ class TestVersionConsistency(unittest.TestCase):
         for rel in (".ai/agentic.config.json", "vault/.ai/agentic.config.json"):
             with open(os.path.join(ROOT, rel), encoding="utf-8") as fh:
                 self.assertEqual(json.load(fh).get("version"), f"{self.short}-swarm", rel)
+
+    def test_graph_json_version(self):
+        rel = ".agents/specs/graph.json"
+        with open(os.path.join(ROOT, rel), encoding="utf-8") as fh:
+            self.assertEqual(json.load(fh).get("version"), self.semver, rel)
 
     def test_install_template_dir_matches_version(self):
         with open(os.path.join(ROOT, "INSTALL.sh"), encoding="utf-8") as fh:

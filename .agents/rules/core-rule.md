@@ -13,7 +13,7 @@
 
 ## Rule 4: System Version Consistency
 - Jedynym źródłem prawdy o wersji systemu jest plik `VERSION` w katalogu głównym (np. `7.1.0-swarm`; w dokumentach i nazwach katalogów szablonów skrót `v7.1` / `v7.1-swarm`).
-- Przy zmianie wersji zaktualizuj `VERSION`, a następnie wszystkie żywe pliki: skrypty (`os-*`, `INSTALL.sh`, bootstrapery), nazwy katalogów szablonów (`v<MAJOR.MINOR>-swarm`), dokumentację (`README.md`, `docs/`, `SDLC.md`, `CLAUDE.md`), `agents.yaml` i szablony w `vault/`. Wpisy historyczne (`CHANGELOG.md` dla wydanych wersji, cytowane dokumenty źródłowe) zostają bez zmian.
+- Przy zmianie wersji zaktualizuj `VERSION`, a następnie wszystkie żywe pliki: przy zmianie `MAJOR.MINOR` także skrypty (`os-*`, `INSTALL.sh`, bootstrapery), nazwy katalogów szablonów (`v<MAJOR.MINOR>-swarm`), dokumentację (`README.md`, `docs/`, `SDLC.md`, `CLAUDE.md`), `agents.yaml` i szablony w `vault/`; przy każdym patchu (`MAJOR.MINOR.PATCH`) również pełne odwołania `X.Y.Z-swarm` (np. `.agents/specs/AGENTS-OS.md`, `vault/.agents/specs/AGENTS-OS.md`), `.agents/specs/graph.json` oraz nagłówek wydania w `CHANGELOG.md`. Wpisy historyczne (`CHANGELOG.md` dla wydanych wersji, cytowane dokumenty źródłowe) zostają bez zmian.
 - Spójność wymusza `tests/test_version_consistency.py` (część `pytest tests`): pozostawienie starego ciągu wersji w żywym pliku jest błędem testu.
 
 ## Rule 5: Secrets Sanitization and Masking (R-SEC-01)

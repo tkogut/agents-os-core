@@ -1,5 +1,5 @@
 🛸 KONSTYTUCJA AGENTS-OS v7.1 Swarm Edition — Instrukcja obsługi
-Wersja: 7.1.0-swarm (źródło prawdy: plik VERSION) | Status: STABLE | Architekt: Antigravity Orchestrator & GEM (Gemini Evolution Manager)
+Wersja: 7.1.1-swarm (źródło prawdy: plik VERSION) | Status: STABLE | Architekt: Antigravity Orchestrator & GEM (Gemini Evolution Manager)
 Poprzednie wydanie tego dokumentu: 6.5-AG. Zmiany względem 6.5 opisuje CHANGELOG.md; sekcje 9–11 są nowe.
 
 🛠️ 1. ARCHITEKTURA ORKIESTRACJI (THE SWARM TRIAD)
