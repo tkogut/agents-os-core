@@ -13,7 +13,8 @@ GRAPH_SRC="$CORE_DIR/.agents/specs/graph.json"
 SKILL_SRC="$CORE_DIR/.agents/skills/notebooklm-sync"
 
 find_project_root() {
-    local curr="$(pwd)"
+    local curr
+    curr="$(pwd)"
     while [ "$curr" != "/" ]; do
         if [ -d "$curr/.agents" ]; then
             echo "$curr"
@@ -21,7 +22,7 @@ find_project_root() {
         fi
         curr="$(dirname "$curr")"
     done
-    echo "$(pwd)"
+    pwd
 }
 
 sync_to_project() {
