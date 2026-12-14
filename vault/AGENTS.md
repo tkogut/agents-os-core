@@ -53,7 +53,7 @@ Ten projekt jest zarządzany w standardzie **AGENTS-OS v7.1 Swarm Edition**. Zap
 | Cykl życia sesji i hooki | `.claude/settings.json`, `.agents/hooks.json` | Automatyczny pull rebase na SessionStart i zrzut stanu pamięci na SessionEnd (z blokadą puszy na main/master). |
 | Handshake protocol | `scripts/generate-handshake.py`, `scripts/validate-handshakes.py`, `.agents/swarm/` | Po implementacji wygeneruj handshake Builder (`--role builder --conversation-id <uuid> --status SUCCESS`). |
 | Architektura skilli | `.agents/specs/awesome-skills-catalog.md` | Tier 1 w `.agents/skills/`, Tier 2 w rejestrze pasywnym; instalacja Just-In-Time przez `os-add-skill`. |
-| Środowisko CLI & Voice (Antigravity / Claude) | `~/.gemini/antigravity-cli/keybindings.json`, `/config` | Antigravity CLI (`agy`): dyktowanie `Ctrl+Space` (toggle, zamiast `F5`), `altScreenMode=always`, WSLg audio (`RDPSource`, `sox`), czyszczenie osieroconych `agy --hub`. Claude CLI: `/voice` (`Space`: `hold` / `tap`), `~/.claude/settings.json` (`voice`, `language`), logowanie claude.ai, WSLg + `sox libsox-fmt-pulse`. |
+| Środowisko CLI & Voice (Antigravity / Claude) | `~/.gemini/antigravity-cli/keybindings.json`, `~/.claude/settings.json`, `~/.claude/keybindings.json`, `/config` | Antigravity CLI (`agy`): dyktowanie `Ctrl+Space` (toggle, zamiast `F5`), `altScreenMode=always`, WSLg audio (`RDPSource`, `sox`), czyszczenie osieroconych `agy --hub`. Claude CLI: `/voice` (`Space`: `hold` / `tap`), `~/.claude/settings.json` (`voice`, `language`), logowanie claude.ai, WSLg + `sox libsox-fmt-pulse`. |
 
 ---
 

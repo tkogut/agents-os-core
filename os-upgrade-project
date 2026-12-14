@@ -848,8 +848,10 @@ if not m or "TODO(claude-cli)" in m.group(0):
 section = m.group(0).rstrip("\n") + "\n"
 with open(target_path, encoding="utf-8") as f:
     text = f.read()
-pattern = re.compile(r"### Claude Code CLI \(`claude`\)\n<!-- TODO\(claude-cli\).*?-->\n> \*\*TODO \(Claude Code[^\n]*\n")
+pattern = re.compile(r"### Claude Code CLI \(`claude`\)\n<!-- TODO\(claude-cli\).*?-->\n> \*\*TODO \(Claude Code[^\n]*(?:\n|\Z)")
 new_text, n = pattern.subn(lambda _m: section, text, count=1)
+new_text = new_text.replace("| Środowisko CLI & Voice (Antigravity / Claude) | `~/.gemini/antigravity-cli/keybindings.json`, `/config` |",
+                            "| Środowisko CLI & Voice (Antigravity / Claude) | `~/.gemini/antigravity-cli/keybindings.json`, `~/.claude/settings.json`, `~/.claude/keybindings.json`, `/config` |")
 new_text = new_text.replace("Claude CLI: TODO w drugiej sesji. |",
                             "Claude CLI: `/voice` (`Space`: `hold` / `tap`), `~/.claude/settings.json` (`voice`, `language`), logowanie claude.ai, WSLg + `sox libsox-fmt-pulse`. |")
 if n and new_text != text:
