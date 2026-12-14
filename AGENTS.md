@@ -57,7 +57,38 @@ AGENTS-OS v7.1 is a coordination, knowledge-integration and containerization fra
 | Claude Code slash commands | `.claude/commands/*.md` | Five core commands shipped today: `/worktree-init`, `/handshake`, `/qa-gate`, `/commit`, `/grill-me`. |
 | om-* agent pipeline (PR review, issue triage, spec writing) | `.ai/agentic.config.json`, `.ai/trackers/github.md`, `.ai/browsers/agent-browser.md`, `SDLC.md` | `tracker=github`, `browser=agent-browser`, `qaGate=true`, full label taxonomy. This config block lives additively alongside the repo's own `project`/`pipeline`/`swarm`/`context`/`evaluator` keys in the same JSON file — the two schemas coexist by convention, not by a shared spec. |
 | Second Brain & DPA Governance (`sejf-tk`, Gemini vs Claude) | `scripts/guard_confidential_gemini.py`, `scripts/publish_knowledge_to_vault.py`, `global_skills/second-brain/SKILL.md`, `global_skills/os-publish-knowledge/SKILL.md` | Gemini consumer (bez DPA) ma twardy zakaz dostępu do `confidential: true`, `Firma/`, `raw/notes/` oraz recursive search (przekierowanie do Claude Code). Prywatny cache ISO 27001 (`~/.cache/agents-os-core/`, 0700/0600) z sumą SHA-256. Zero full-disk probing (tylko config/env/default). Hierarchia ścieżki: parametr CLI -> `OBSIDIAN_VAULT_PATH` -> `.ai/agentic.config.json` -> wartość domyślna (`/mnt/c/Users/tkogut/Documents/sejf_tk`). Na innej maszynie (np. VPS, inny laptop bez domyślnej ścieżki WSL) WYMAGANE jest ustawienie zmiennej środowiskowej `OBSIDIAN_VAULT_PATH` lub wpisu w configu; brak ścieżki skutkuje natychmiastowym fail-closed (blokada bez skanowania dysku). Plik na ścieżce hooka (`.agents/scripts/guard_confidential_gemini.py`) musi być fizyczną kopią (nie symlinkiem) identyczną z `scripts/`. Bezpieczna publikacja z `.agents/specs/knowledge/` do `raw/notes` przez `publish_knowledge_to_vault.py` / `/os-publish-knowledge` (skan PII/sekretów, zakaz nadpisywania, automatyczny scaffolding INGEST z flagą `--ingest`). Strażnik jest zarejestrowany w `.gemini/hooks.json`, `.antigravity/hooks.json` i `.agents/hooks.json` (test: `tests/test_guard_confidential_gemini.py`, rejestracja i kopie). Gemini (bez DPA) czyta wyłącznie `index-public.md` (indeks bez stron poufnych, stempel 24 h); odczyt `index.md` i `wiki/overview.md` jest blokowany; `rg`/`ag`/`ack`/`git grep` po vaulcie traktowane jak wyszukiwanie rekurencyjne. Zakaz zapisu w vaulcie dla Gemini to polityka bez blokady technicznej. Claude Code i Claude Desktop (konto MIW Group, DPA): stała zgoda na czytanie stron poufnych (vault `AGENTS.md` pkt 6). Skaner `scripts/scan_confidential_leaks.py` (QA gate) wykrywa frazy kontrolne `CANARY-SB-` i wzorce sekretów w `.agents/MEMORY.md`, `.agents/task.md` i handshake'ach. |
+| Środowisko CLI & Voice (Antigravity CLI / Claude CLI) | `INSTALL.sh`, `os-upgrade-project`, `~/.gemini/antigravity-cli/keybindings.json` | Antigravity CLI (`agy`): dyktowanie `Ctrl+Space` (toggle, zamiast `F5` przechwytywanego przez IDE), `altScreenMode: "always"` przez `/config`, WSLg audio (`PULSE_SERVER`, `RDPSource`, `sox`), czyszczenie osieroconych `agy --hub` (`PPID=1`). Claude CLI: sekcja `TODO` do uzupełnienia przez Claude Code w drugiej sesji. |
 | Tests | `execution/test_bootstrap.sh`, `scripts/validate-handshakes.py` | The bootstrap end-to-end test creates throwaway **public** GitHub repos as a side effect. If a run aborts mid-test, clean up manually — the default `gh` token has no `delete_repo` scope. |
+
+---
+
+## 🎙️ Środowisko CLI & Voice (Antigravity CLI vs Claude CLI)
+
+Standard konfiguracji stanowiska WSL2/Linux, aby agenty na różnych maszynach pracowały na tym samym środowisku z identycznymi możliwościami (w tym dyktowaniem głosem).
+
+### Antigravity CLI (`agy`)
+- **Wymagane środowisko (baseline):**
+  - `agy` (`1.5.30+`), `Python 3.12+` (`pytest`), `Node 24+` / `npm 11+`, `git`
+  - Audio WSLg: `PULSE_SERVER=unix:/mnt/wslg/PulseServer`, źródło `RDPSource` (`pactl list short sources`), `sox`
+  - Pluginy w `~/.gemini/config/plugins/`: `caveman`, `agents-os-local` (68 globalnych slash-komend generowanych przez `INSTALL.sh` / `scripts/generate_commands.py`)
+- **Dyktowanie głosem (`voice.start_dictation`):**
+  - Domyślny klawisz `F5` jest przechwytywany przez VS Code / Antigravity IDE (*Start Debugging*). Standard harnessu mapuje dyktowanie na **`Ctrl + Space`** w `~/.gemini/antigravity-cli/keybindings.json` (konfigurowane przez `INSTALL.sh` i `os-upgrade-project`):
+    ```json
+    {
+      "voice.start_dictation": ["ctrl+space"]
+    }
+    ```
+  - **Obsługa (tryb toggle — nie przytrzymywać klawisza):** raz `Ctrl + Space` → start nagrywania; `Enter` lub ponownie `Ctrl + Space` → stop i wstawienie tekstu do promptu; `Esc` → anulowanie.
+  - **Rozmowa Live:** `/voice live` lub `F6` (wyciszenie: `Shift + F6`, koniec: `F7`).
+- **Renderowanie TUI bez mrugania w terminalu IDE:**
+  - W `/config` ustaw **Rendering Mode** (`altScreenMode`) na **`always`** (alternate screen). Plik `~/.gemini/antigravity-cli/settings.json` jest chroniony granicą systemu — zmianę wykonuje użytkownik przez `/config`.
+- **Troubleshooting głosu (WSL / IDE):**
+  - Błąd `another session on this account is already using voice input`: sprawdź `ps -ef | grep agy` pod kątem osieroconych procesów `agy --hub` (`PPID=1`), ubij je po potwierdzeniu użytkownika; jeśli blokada nie znika → `/logout` i ponowne logowanie (odnawia uprawnienia OAuth do transkrypcji).
+  - Błąd mrugania / przeskakiwania linii przy `Connecting...`: upewnij się, że nie przytrzymujesz `Ctrl + Space` (autorepeat) oraz że `altScreenMode` to `always`.
+
+### Claude Code CLI (`claude`)
+<!-- TODO(claude-cli): Do uzupełnienia przez Claude Code w drugiej sesji -->
+> **TODO (Claude Code — druga sesja):** Uzupełnić instrukcję konfiguracji i uruchamiania funkcji **Voice** dla **Claude CLI** (wymagania środowiskowe WSL2/audio, aktywacja i skrót klawiszowy, pliki konfiguracyjne, znane problemy w terminalu IDE oraz analogiczne kroki w `INSTALL.sh` i `os-upgrade-project`).
 
 ---
 

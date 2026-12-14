@@ -690,12 +690,31 @@ echo -e "\n${BLUE}⚙️ [7/7] Aktualizacja manifestów ról i konfiguracji Swar
 if [ ! -f "$TARGET_DIR/AGENTS.md" ]; then
     if [ -f "$VAULT_DIR/AGENTS.md" ]; then
         cp "$VAULT_DIR/AGENTS.md" "$TARGET_DIR/AGENTS.md"
-        echo -e "${GREEN}   ✓ Zainicjalizowano AGENTS.md (Swarm Triad + Tabela Routingu OM).${NC}"
+        echo -e "${GREEN}   ✓ Zainicjalizowano AGENTS.md (Swarm Triad + Tabela Routingu OM + CLI & Voice).${NC}"
     fi
 else
     if grep -q "Claude Opus" "$TARGET_DIR/AGENTS.md" 2>/dev/null; then
         sed -i 's/Claude Opus[^)]*/Gemini 3.1 Pro/g' "$TARGET_DIR/AGENTS.md"
         echo -e "${GREEN}   ✓ Zaktualizowano model Buildera na Gemini 3.1 Pro w AGENTS.md.${NC}"
+    fi
+    if ! grep -q "Środowisko CLI & Voice" "$TARGET_DIR/AGENTS.md" 2>/dev/null; then
+        cat << 'VOICE_AGENTS_EOF' >> "$TARGET_DIR/AGENTS.md"
+
+---
+
+## 🎙️ Środowisko CLI & Voice (Antigravity CLI vs Claude CLI)
+
+### Antigravity CLI (`agy`)
+- **Środowisko:** `agy` (`1.5.30+`), WSLg PulseAudio (`PULSE_SERVER=unix:/mnt/wslg/PulseServer`, `RDPSource`, `pactl`, `sox`), pluginy `~/.gemini/config/plugins/{caveman,agents-os-local}`.
+- **Dyktowanie głosem:** standardowy skrót **`Ctrl + Space`** w `~/.gemini/antigravity-cli/keybindings.json` (`{"voice.start_dictation": ["ctrl+space"]}`, omija `F5` przechwytywane przez debugger IDE). Tryb **toggle** (nie przytrzymywać): raz `Ctrl + Space` = start, `Enter` lub `Ctrl + Space` = stop i wstawienie tekstu, `Esc` = anulowanie. Rozmowa Live: `/voice live` (`F6`, koniec `F7`).
+- **TUI bez mrugania w terminalu IDE:** `/config` → **Rendering Mode** (`altScreenMode`) → **`always`** (ustawia użytkownik; `settings.json` jest chroniony granicą systemu).
+- **Troubleshooting:** przy błędzie `another session on this account is already using voice input` sprawdź osierocone procesy `agy --hub` (`PPID=1`) przez `ps -ef | grep agy`; przy braku uprawnień dyktowania wykonaj jednorazowo `/logout` i zaloguj się ponownie.
+
+### Claude Code CLI (`claude`)
+<!-- TODO(claude-cli): Do uzupełnienia przez Claude Code w drugiej sesji -->
+> **TODO (Claude Code — druga sesja):** Dodać instrukcję konfiguracji i uruchamiania funkcji **Voice** dla **Claude CLI** (wymagania WSL2/audio, skrót klawiszowy, konfiguracja, troubleshooting).
+VOICE_AGENTS_EOF
+        echo -e "${GREEN}   ✓ Dopisano sekcję 'Środowisko CLI & Voice' (Antigravity CLI + TODO Claude CLI) do AGENTS.md.${NC}"
     fi
 fi
 
@@ -755,6 +774,39 @@ if [ -d "$VAULT_DIR/.ai/browsers" ]; then
     done
 fi
 
+# Konfiguracja skrótu dyktowania Antigravity CLI (Ctrl+Space, idempotentna na hoście)
+AGY_CLI_DIR="$HOME/.gemini/antigravity-cli"
+AGY_KEYBINDINGS="$AGY_CLI_DIR/keybindings.json"
+mkdir -p "$AGY_CLI_DIR"
+python3 - "$AGY_KEYBINDINGS" << 'PYEOF' || echo -e "${YELLOW}   ⚠ Nie udało się zaktualizować $AGY_KEYBINDINGS (pomijam).${NC}"
+import json
+import os
+import sys
+
+path = sys.argv[1]
+data = {}
+if os.path.exists(path):
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            loaded = json.load(f)
+        if isinstance(loaded, dict):
+            data = loaded
+        else:
+            sys.exit(0)
+    except Exception:
+        sys.exit(0)
+
+if "voice.start_dictation" not in data:
+    data["voice.start_dictation"] = ["ctrl+space"]
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2)
+        f.write("\n")
+    print(f"   ✓ Skonfigurowano dyktowanie Antigravity CLI (Ctrl+Space) w {path}")
+PYEOF
+
+# TODO(claude-cli): Do uzupełnienia przez Claude Code w drugiej sesji —
+# dodać konfigurację / weryfikację funkcji Voice dla Claude CLI przy upgrade projektu.
+
 echo -e "\n${GREEN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 echo -e "${GREEN}✅ PROJEKT ZAAKTUALIZOWANY DO AGENTS-OS v7.1 SWARM:${NC} $TARGET_DIR"
 echo -e "   • Bezkonfliktowy merge: .gitattributes (merge=union na MEMORY.md)"
@@ -767,6 +819,7 @@ echo -e "   • Natywne hooki Claude Code: .claude/settings.json (re-grounding +
 echo -e "   • Parametry Git: pull.rebase=true, merge.conflictstyle=diff3"
 echo -e "   • Claude Code skille: .claude/skills/* (${SKILLS_COUNT} aktywnych symlinków, w tym deploy-to-vps)"
 echo -e "   • Pamięć maszynowa: .agents/MEMORY.md"
+echo -e "   • Środowisko CLI & Voice: Antigravity CLI (Ctrl+Space toggle, /config -> altScreenMode=always); Claude CLI [TODO — druga sesja]"
 echo -e "${GREEN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 echo -e "${YELLOW}📋 CO ZROBIĆ TERAZ (ZATWIERDZENIE ZMIAN W GIT):${NC}"
 echo -e "   ${YELLOW}⚠️  UWAGA: Strażnik architektury Swarm (R-ROLE-01) blokuje commity z rolą 'coordinator'.${NC}"

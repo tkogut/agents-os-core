@@ -411,6 +411,54 @@ echo ""
 echo "ℹ️  Aby aktywować os-init i os-add-skill w bieżącym terminalu:"
 echo "   source ~/.bashrc.d/antigravity"
 
+# 5b. Konfiguracja środowiska CLI & Voice (Antigravity CLI + placeholder Claude CLI)
+echo "🎙️ Konfiguracja środowiska CLI & Voice (Antigravity CLI)..."
+AGY_CLI_DIR="$HOME/.gemini/antigravity-cli"
+AGY_KEYBINDINGS="$AGY_CLI_DIR/keybindings.json"
+mkdir -p "$AGY_CLI_DIR"
+python3 - "$AGY_KEYBINDINGS" << 'PYEOF' || echo "⚠️  Nie udało się zaktualizować $AGY_KEYBINDINGS (pomijam)."
+import json
+import os
+import sys
+
+path = sys.argv[1]
+data = {}
+if os.path.exists(path):
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            loaded = json.load(f)
+        if isinstance(loaded, dict):
+            data = loaded
+        else:
+            print(f"⚠️  {path} nie jest obiektem JSON — pozostawiam bez zmian.")
+            sys.exit(0)
+    except Exception as exc:
+        print(f"⚠️  Niepoprawny JSON w {path} ({exc}) — pozostawiam bez zmian.")
+        sys.exit(0)
+
+if "voice.start_dictation" not in data:
+    data["voice.start_dictation"] = ["ctrl+space"]
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2)
+        f.write("\n")
+    print(f"✓ Skonfigurowano dyktowanie Antigravity CLI (Ctrl+Space) w {path}")
+else:
+    print(f"✓ Dyktowanie Antigravity CLI jest już skonfigurowane w {path}: {data['voice.start_dictation']}")
+PYEOF
+
+# Diagnostyka warstwy audio WSLg (niewymagana krytycznie — nie przerywa instalacji)
+if [ -S "/mnt/wslg/PulseServer" ] || [ -n "${PULSE_SERVER:-}" ]; then
+    echo "✓ Wykryto serwer audio WSLg PulseAudio (${PULSE_SERVER:-/mnt/wslg/PulseServer})."
+else
+    echo "ℹ️  Brak gniazda /mnt/wslg/PulseServer (jeśli pracujesz bez WSLg/lokalnie przez SSH, dla głosu użyj 'agy mic-serve')."
+fi
+if ! command -v pactl &> /dev/null || ! command -v sox &> /dev/null; then
+    echo "ℹ️  Opcjonalne narzędzia audio dla diagnostyki głosu: sudo apt-get install -y pulseaudio-utils sox"
+fi
+
+# TODO(claude-cli): Do uzupełnienia przez Claude Code w drugiej sesji —
+# dodać automatyczną konfigurację i weryfikację funkcji Voice dla Claude CLI.
+
 # 6. Autoryzacja i logowanie do usług CLI (tylko w trybie interaktywnym)
 if [ -t 0 ]; then
     echo "🔑 Wykryto terminal interaktywny. Konfiguracja autoryzacji CLI..."
@@ -467,4 +515,13 @@ echo "   ✓ Bezpieczne hooki cyklu życia (automatyczny pull/push z ochroną ga
 echo "   ✓ Automatyczne dowiązania symboliczne skilli (.claude/skills/* dla Claude Code)"
 echo "   ✓ Gotowy wzorzec auto-deployu na VPS (deploy-to-vps: GitHub Actions + Docker + volume permissions)"
 echo "   ✓ Tworzy repozytorium GitHub, robi initial commit i otwiera właściwe IDE"
+echo ""
+echo "🎙️ ŚRODOWISKO CLI & VOICE:"
+echo "  • Antigravity CLI (agy):"
+echo "    - Dyktowanie: Ctrl+Space (toggle: raz start, Enter/Ctrl+Space stop, Esc anuluj; zapisane w ~/.gemini/antigravity-cli/keybindings.json)"
+echo "    - Rozmowa Live: /voice live (F6 start/mute, F7 koniec); jednorazowo /logout + login jeśli brak uprawnień transkrypcji"
+echo "    - Terminal IDE bez mrugania: uruchom w agy '/config' -> Rendering Mode -> always (altScreenMode)"
+echo "    - Błąd zajętego strumienia: sprawdź osierocone 'agy --hub' (PPID=1) przez 'ps -ef | grep agy'"
+echo "  • Claude Code CLI (claude):"
+echo "    - [TODO — druga sesja Claude Code]: uzupełnić instrukcję konfiguracji i uruchamiania Voice dla Claude CLI"
 echo "===================================================================="

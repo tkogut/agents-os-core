@@ -53,6 +53,21 @@ Ten projekt jest zarządzany w standardzie **AGENTS-OS v7.1 Swarm Edition**. Zap
 | Cykl życia sesji i hooki | `.claude/settings.json`, `.agents/hooks.json` | Automatyczny pull rebase na SessionStart i zrzut stanu pamięci na SessionEnd (z blokadą puszy na main/master). |
 | Handshake protocol | `scripts/generate-handshake.py`, `scripts/validate-handshakes.py`, `.agents/swarm/` | Po implementacji wygeneruj handshake Builder (`--role builder --conversation-id <uuid> --status SUCCESS`). |
 | Architektura skilli | `.agents/specs/awesome-skills-catalog.md` | Tier 1 w `.agents/skills/`, Tier 2 w rejestrze pasywnym; instalacja Just-In-Time przez `os-add-skill`. |
+| Środowisko CLI & Voice (Antigravity / Claude) | `~/.gemini/antigravity-cli/keybindings.json`, `/config` | Antigravity CLI (`agy`): dyktowanie `Ctrl+Space` (toggle, zamiast `F5`), `altScreenMode=always`, WSLg audio (`RDPSource`, `sox`), czyszczenie osieroconych `agy --hub`. Claude CLI: TODO w drugiej sesji. |
+
+---
+
+## 🎙️ Środowisko CLI & Voice (Antigravity CLI vs Claude CLI)
+
+### Antigravity CLI (`agy`)
+- **Środowisko:** `agy` (`1.5.30+`), WSLg PulseAudio (`PULSE_SERVER=unix:/mnt/wslg/PulseServer`, `RDPSource`, `pactl`, `sox`), pluginy `~/.gemini/config/plugins/{caveman,agents-os-local}`.
+- **Dyktowanie głosem:** standardowy skrót **`Ctrl + Space`** w `~/.gemini/antigravity-cli/keybindings.json` (`{"voice.start_dictation": ["ctrl+space"]}`, omija `F5` przechwytywane przez debugger IDE). Tryb **toggle** (nie przytrzymywać): raz `Ctrl + Space` = start, `Enter` lub `Ctrl + Space` = stop i wstawienie tekstu, `Esc` = anulowanie. Rozmowa Live: `/voice live` (`F6`, koniec `F7`).
+- **TUI bez mrugania w terminalu IDE:** `/config` → **Rendering Mode** (`altScreenMode`) → **`always`** (ustawia użytkownik; `settings.json` jest chroniony granicą systemu).
+- **Troubleshooting:** przy błędzie `another session on this account is already using voice input` sprawdź osierocone procesy `agy --hub` (`PPID=1`) przez `ps -ef | grep agy`; przy braku uprawnień dyktowania wykonaj jednorazowo `/logout` i zaloguj się ponownie.
+
+### Claude Code CLI (`claude`)
+<!-- TODO(claude-cli): Do uzupełnienia przez Claude Code w drugiej sesji -->
+> **TODO (Claude Code — druga sesja):** Dodać instrukcję konfiguracji i uruchamiania funkcji **Voice** dla **Claude CLI** (wymagania WSL2/audio, skrót klawiszowy, konfiguracja, troubleshooting).
 
 ---
 
