@@ -61,7 +61,7 @@ Ten projekt jest zarządzany w standardzie **AGENTS-OS v7.1 Swarm Edition**. Zap
 
 ### Antigravity CLI (`agy`)
 - **Środowisko:** `agy` (`1.5.30+`), WSLg PulseAudio (`PULSE_SERVER=unix:/mnt/wslg/PulseServer`, `RDPSource`, `pactl`, `sox`), pluginy `~/.gemini/config/plugins/{caveman,agents-os-local}`.
-- **Dyktowanie głosem:** standardowy skrót **`Ctrl + Space`** w `~/.gemini/antigravity-cli/keybindings.json` (`{"voice.start_dictation": ["ctrl+space"]}`, omija `F5` przechwytywane przez debugger IDE). Tryb **toggle** (nie przytrzymywać): raz `Ctrl + Space` = start, `Enter` lub `Ctrl + Space` = stop i wstawienie tekstu, `Esc` = anulowanie. Rozmowa Live: `/voice live` (`F6`, koniec `F7`).
+- **Dyktowanie głosem:** standardowy skrót **`Ctrl + Space`** w `~/.gemini/antigravity-cli/keybindings.json` (`{"voice.start_dictation": ["ctrl+space"]}`, omija `F5` przechwytywane przez debugger IDE). Tryb **toggle** (nie przytrzymywać): raz `Ctrl + Space` = start, `Enter` lub `Ctrl + Space` = stop i wstawienie tekstu, `Esc` = anulowanie. Rozmowa Live: `/voice live` (`F6` start/mute, `Shift + F6` mute, `F7` koniec).
 - **TUI bez mrugania w terminalu IDE:** `/config` → **Rendering Mode** (`altScreenMode`) → **`always`** (ustawia użytkownik; `settings.json` jest chroniony granicą systemu).
 - **Troubleshooting:** przy błędzie `another session on this account is already using voice input` sprawdź osierocone procesy `agy --hub` (`PPID=1`) przez `ps -ef | grep agy`; przy braku uprawnień dyktowania wykonaj jednorazowo `/logout` i zaloguj się ponownie.
 

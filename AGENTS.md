@@ -79,7 +79,7 @@ Standard konfiguracji stanowiska WSL2/Linux, aby agenty na różnych maszynach p
     }
     ```
   - **Obsługa (tryb toggle — nie przytrzymywać klawisza):** raz `Ctrl + Space` → start nagrywania; `Enter` lub ponownie `Ctrl + Space` → stop i wstawienie tekstu do promptu; `Esc` → anulowanie.
-  - **Rozmowa Live:** `/voice live` lub `F6` (wyciszenie: `Shift + F6`, koniec: `F7`).
+  - **Rozmowa Live:** `/voice live` lub `F6` (start / przełączenie wyciszenia; dedykowane wyciszenie: `Shift + F6`, koniec: `F7`).
 - **Renderowanie TUI bez mrugania w terminalu IDE:**
   - W `/config` ustaw **Rendering Mode** (`altScreenMode`) na **`always`** (alternate screen). Plik `~/.gemini/antigravity-cli/settings.json` jest chroniony granicą systemu — zmianę wykonuje użytkownik przez `/config`.
 - **Troubleshooting głosu (WSL / IDE):**

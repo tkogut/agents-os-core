@@ -446,14 +446,25 @@ else:
     print(f"✓ Dyktowanie Antigravity CLI jest już skonfigurowane w {path}: {data['voice.start_dictation']}")
 PYEOF
 
-# Diagnostyka warstwy audio WSLg (niewymagana krytycznie — nie przerywa instalacji)
-if [ -S "/mnt/wslg/PulseServer" ] || [ -n "${PULSE_SERVER:-}" ]; then
-    echo "✓ Wykryto serwer audio WSLg PulseAudio (${PULSE_SERVER:-/mnt/wslg/PulseServer})."
+# Diagnostyka warstwy audio (niewymagana krytycznie — nie przerywa instalacji)
+if grep -qi microsoft /proc/version 2>/dev/null; then
+    if [ -S "/mnt/wslg/PulseServer" ] || [ -n "${PULSE_SERVER:-}" ]; then
+        echo "✓ Wykryto serwer audio WSLg PulseAudio (${PULSE_SERVER:-/mnt/wslg/PulseServer})."
+    else
+        echo "ℹ️  Brak gniazda /mnt/wslg/PulseServer (jeśli pracujesz bez WSLg/lokalnie przez SSH, dla głosu użyj 'agy mic-serve')."
+    fi
+    if ! command -v pactl &> /dev/null || ! command -v sox &> /dev/null || ! dpkg -s libsox-fmt-pulse &> /dev/null; then
+        echo "ℹ️  Audio WSL dla głosu (wspólny zestaw dla agy i claude): sudo apt install pulseaudio-utils sox libsox-fmt-pulse"
+    else
+        echo "✓ Narzędzia audio WSL (pactl + sox + libsox-fmt-pulse) zainstalowane."
+    fi
 else
-    echo "ℹ️  Brak gniazda /mnt/wslg/PulseServer (jeśli pracujesz bez WSLg/lokalnie przez SSH, dla głosu użyj 'agy mic-serve')."
-fi
-if ! command -v pactl &> /dev/null || ! command -v sox &> /dev/null; then
-    echo "ℹ️  Opcjonalne narzędzia audio dla diagnostyki głosu: sudo apt-get install -y pulseaudio-utils sox"
+    if [ -n "${PULSE_SERVER:-}" ]; then
+        echo "✓ Wykryto serwer audio PulseAudio (${PULSE_SERVER})."
+    fi
+    if ! command -v pactl &> /dev/null || ! command -v sox &> /dev/null; then
+        echo "ℹ️  Opcjonalne narzędzia audio dla diagnostyki głosu: sudo apt-get install -y pulseaudio-utils sox"
+    fi
 fi
 
 # 5c. Claude Code CLI — Voice (/voice): weryfikacja środowiska. Ustawienia (~/.claude/settings.json)
@@ -546,7 +557,7 @@ echo ""
 echo "🎙️ ŚRODOWISKO CLI & VOICE:"
 echo "  • Antigravity CLI (agy):"
 echo "    - Dyktowanie: Ctrl+Space (toggle: raz start, Enter/Ctrl+Space stop, Esc anuluj; zapisane w ~/.gemini/antigravity-cli/keybindings.json)"
-echo "    - Rozmowa Live: /voice live (F6 start/mute, F7 koniec); jednorazowo /logout + login jeśli brak uprawnień transkrypcji"
+echo "    - Rozmowa Live: /voice live (F6 start/mute, Shift+F6 mute, F7 koniec); jednorazowo /logout + login jeśli brak uprawnień transkrypcji"
 echo "    - Terminal IDE bez mrugania: uruchom w agy '/config' -> Rendering Mode -> always (altScreenMode)"
 echo "    - Błąd zajętego strumienia: sprawdź osierocone 'agy --hub' (PPID=1) przez 'ps -ef | grep agy'"
 echo "  • Claude Code CLI (claude):"

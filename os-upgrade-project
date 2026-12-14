@@ -706,7 +706,7 @@ else
 
 ### Antigravity CLI (`agy`)
 - **Środowisko:** `agy` (`1.5.30+`), WSLg PulseAudio (`PULSE_SERVER=unix:/mnt/wslg/PulseServer`, `RDPSource`, `pactl`, `sox`), pluginy `~/.gemini/config/plugins/{caveman,agents-os-local}`.
-- **Dyktowanie głosem:** standardowy skrót **`Ctrl + Space`** w `~/.gemini/antigravity-cli/keybindings.json` (`{"voice.start_dictation": ["ctrl+space"]}`, omija `F5` przechwytywane przez debugger IDE). Tryb **toggle** (nie przytrzymywać): raz `Ctrl + Space` = start, `Enter` lub `Ctrl + Space` = stop i wstawienie tekstu, `Esc` = anulowanie. Rozmowa Live: `/voice live` (`F6`, koniec `F7`).
+- **Dyktowanie głosem:** standardowy skrót **`Ctrl + Space`** w `~/.gemini/antigravity-cli/keybindings.json` (`{"voice.start_dictation": ["ctrl+space"]}`, omija `F5` przechwytywane przez debugger IDE). Tryb **toggle** (nie przytrzymywać): raz `Ctrl + Space` = start, `Enter` lub `Ctrl + Space` = stop i wstawienie tekstu, `Esc` = anulowanie. Rozmowa Live: `/voice live` (`F6` start/mute, `Shift + F6` mute, `F7` koniec).
 - **TUI bez mrugania w terminalu IDE:** `/config` → **Rendering Mode** (`altScreenMode`) → **`always`** (ustawia użytkownik; `settings.json` jest chroniony granicą systemu).
 - **Troubleshooting:** przy błędzie `another session on this account is already using voice input` sprawdź osierocone procesy `agy --hub` (`PPID=1`) przez `ps -ef | grep agy`; przy braku uprawnień dyktowania wykonaj jednorazowo `/logout` i zaloguj się ponownie.
 
@@ -777,11 +777,17 @@ if [ -d "$VAULT_DIR/.ai/browsers" ]; then
     done
 fi
 
-# Konfiguracja skrótu dyktowania Antigravity CLI (Ctrl+Space, idempotentna na hoście)
-AGY_CLI_DIR="$HOME/.gemini/antigravity-cli"
-AGY_KEYBINDINGS="$AGY_CLI_DIR/keybindings.json"
-mkdir -p "$AGY_CLI_DIR"
-python3 - "$AGY_KEYBINDINGS" << 'PYEOF' || echo -e "${YELLOW}   ⚠ Nie udało się zaktualizować $AGY_KEYBINDINGS (pomijam).${NC}"
+# Konfiguracja skrótu dyktowania Antigravity CLI (Ctrl+Space, idempotentna na hoście) i diagnostyka audio WSL.
+# Przy upgrade tylko realne problemy (pełna diagnostyka: INSTALL.sh, krok 5b). Bez agy w PATH — cisza.
+# Ustawień (~/.gemini/antigravity-cli/settings.json) nie czytamy ani nie modyfikujemy.
+if command -v agy &> /dev/null; then
+    AGY_VOICE_OK=1
+    AGY_CLI_DIR="$HOME/.gemini/antigravity-cli"
+    AGY_KEYBINDINGS="$AGY_CLI_DIR/keybindings.json"
+    mkdir -p "$AGY_CLI_DIR"
+    AGY_KB_OUT=""
+    AGY_KB_RC=0
+    AGY_KB_OUT=$(python3 - "$AGY_KEYBINDINGS" 2>/dev/null << 'PYEOF'
 import json
 import os
 import sys
@@ -795,17 +801,42 @@ if os.path.exists(path):
         if isinstance(loaded, dict):
             data = loaded
         else:
-            sys.exit(0)
-    except Exception:
-        sys.exit(0)
+            print(f"{path} nie jest obiektem JSON — pozostawiam bez zmian.")
+            sys.exit(2)
+    except Exception as exc:
+        print(f"niepoprawny JSON w {path} ({exc}) — pozostawiam bez zmian.")
+        sys.exit(2)
 
 if "voice.start_dictation" not in data:
     data["voice.start_dictation"] = ["ctrl+space"]
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2)
         f.write("\n")
-    print(f"   ✓ Skonfigurowano dyktowanie Antigravity CLI (Ctrl+Space) w {path}")
+    print(f"Skonfigurowano dyktowanie Antigravity CLI (Ctrl+Space) w {path}")
 PYEOF
+    ) || AGY_KB_RC=$?
+    if [ "$AGY_KB_RC" -eq 0 ]; then
+        if [ -n "$AGY_KB_OUT" ]; then
+            echo -e "${GREEN}   ✓ ${AGY_KB_OUT}${NC}"
+        fi
+    else
+        echo -e "${YELLOW}   ⚠ Antigravity CLI Voice: ${AGY_KB_OUT:-nie udało się zaktualizować $AGY_KEYBINDINGS (pomijam).}${NC}"
+        AGY_VOICE_OK=0
+    fi
+    if grep -qi microsoft /proc/version 2>/dev/null; then
+        if [ ! -S "/mnt/wslg/PulseServer" ]; then
+            echo -e "${YELLOW}   ⚠ Antigravity CLI Voice: brak /mnt/wslg/PulseServer (jeśli pracujesz bez WSLg/przez SSH, użyj 'agy mic-serve').${NC}"
+            AGY_VOICE_OK=0
+        fi
+        if ! command -v pactl &> /dev/null || ! command -v sox &> /dev/null || ! dpkg -s libsox-fmt-pulse &> /dev/null; then
+            echo -e "${YELLOW}   ⚠ Antigravity CLI Voice: brak narzędzi audio WSL — sudo apt install pulseaudio-utils sox libsox-fmt-pulse${NC}"
+            AGY_VOICE_OK=0
+        fi
+    fi
+    if [ "$AGY_VOICE_OK" = "1" ]; then
+        echo -e "${GREEN}   ✓ Antigravity CLI Voice: środowisko gotowe (Ctrl+Space)${NC}"
+    fi
+fi
 
 # Claude Code CLI — Voice (/voice): przy upgrade tylko realne problemy (pełna diagnostyka: INSTALL.sh, krok 5c).
 # Bez claude w PATH — cisza. Ustawień (~/.claude/settings.json) nie modyfikujemy; wartości zmiennych nie są wypisywane.
