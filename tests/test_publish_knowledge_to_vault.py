@@ -266,5 +266,26 @@ class TestPublishKnowledgeToVault(unittest.TestCase):
         # one placeholder next to one real value: the file is still blocked
         self.assertIn("SECRET_CREDENTIAL", scan("token: <token>\n" + real[0]))
 
+    def _source_page(self, note_content):
+        """Scaffolds the source page of a note in a temporary vault and returns the text of the page."""
+        vault = tempfile.mkdtemp(prefix="test_scaffold_vault_")
+        self.addCleanup(shutil.rmtree, vault, ignore_errors=True)
+        result = publish_knowledge_to_vault.scaffold_ingest_source(vault, "nota.md", note_content, "2026-12-22", apply=True)
+        self.assertEqual(result["status"], "SCAFFOLDED")
+        with open(os.path.join(vault, "wiki", "sources", result["source_page"]), encoding="utf-8") as fh:
+            return fh.read()
+
+    def test_source_page_inherits_the_confidential_flag_and_defaults_to_confidential(self):
+        flagged = self._source_page("---\ntitle: A\nconfidential: true\n---\n# A\nTresc.")
+        self.assertIn("\nconfidential: true\n", flagged)
+        unflagged = self._source_page("---\ntitle: B\n---\n# B\nTresc.")  # frontmatter without the key
+        self.assertIn("\nconfidential: true\n", unflagged)
+        no_frontmatter = self._source_page("# C\nTresc bez frontmattera.")
+        self.assertIn("\nconfidential: true\n", no_frontmatter)
+        unreadable = self._source_page("---\ntitle: D\nconfidential: maybe\n---\n# D\nTresc.")
+        self.assertIn("\nconfidential: true\n", unreadable)
+        explicit_false = self._source_page("---\ntitle: E\nconfidential: false\n---\n# E\nTresc.")
+        self.assertIn("\nconfidential: false\n", explicit_false)  # only an explicit false opens the page
+
 if __name__ == "__main__":
     unittest.main()

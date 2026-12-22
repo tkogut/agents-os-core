@@ -225,6 +225,16 @@ def mark_raw_note_processed(raw_note_path: str, today_str: str):
     except Exception:
         pass
 
+def read_confidential_flag(note_content: str) -> bool:
+    """The `confidential` flag of a note, read from its frontmatter. Only an explicit `confidential: false` gives False;
+    a missing frontmatter, a missing key or any value that cannot be read gives True (the safe default)."""
+    frontmatter, _body = split_frontmatter(note_content)
+    if frontmatter is None:
+        return True
+    found = re.search(r'^confidential:\s*["\']?(true|false)["\']?\s*(?:#.*)?$', frontmatter, re.MULTILINE | re.IGNORECASE)
+    return found is None or found.group(1).lower() != "false"
+
+
 def scaffold_ingest_source(vault_root: str, target_file_name: str, note_content: str, today_str: str, apply: bool = False) -> dict:
     """
     Scaffolds wiki/sources/src-<slug>.md, updates index.md and log.md.
@@ -244,6 +254,7 @@ def scaffold_ingest_source(vault_root: str, target_file_name: str, note_content:
         m_title = re.search(r'^title:\s*["\']?(.*?)["\']?\s*$', note_content, re.MULTILINE)
         title = m_title.group(1).strip() if m_title else os.path.splitext(target_file_name)[0]
     clean_title = re.sub(r'[*_`]', '', title).strip()
+    confidential = read_confidential_flag(note_content)  # the source page inherits the flag of the note
 
     # Extract tags
     m_tags = re.search(r'^tags:\s*\[(.*?)\]', note_content, re.MULTILINE)
@@ -286,6 +297,7 @@ sources: ["raw/notes/{target_file_name}"]
 created: {today_str}
 updated: {today_str}
 status: draft
+confidential: {str(confidential).lower()}
 created_by: os-publish-knowledge
 raw_path: raw/notes/{target_file_name}
 ---
