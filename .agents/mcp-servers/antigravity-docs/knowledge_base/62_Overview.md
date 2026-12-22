@@ -1,304 +1,324 @@
 # Overview
-Source URL: https://antigravity.google/docs/slash-commands
+Source URL: https://antigravity.google/docs/settings
 
-Slash commands overview2-0Antigravity AppFeaturesSlash commands overview Antigravity App FeaturesAntigravity AppAntigravity CLI
+Settings2-0Antigravity AppFeaturesSettings Antigravity App FeaturesAntigravity AppAntigravity CLIIDE ExtensionsAntigravity IDE
 Features
-Slash commands
+Security and settings
+Settings
 Overview
 Markdown
 AVAILABLE ON:
 Antigravity App
 Antigravity CLI
-Slash commands overview
-Section titled “Slash commands overview”
+IDE extensions
+Antigravity IDE
+Settings
+Section titled “Settings”
 
-Slash commands provide quick shortcuts for invoking specialized agent workflows, reasoning modes, interactive planning tools, and background automations. These commands operate consistently across both the Google Antigravity App (Desktop and Web) and the Antigravity CLI.
+Configure preferences, execution boundaries, command permissions, and tool telemetry across Antigravity surfaces.
+
+Antigravity App
+Antigravity CLI
+Antigravity IDE
+Antigravity CLI
+
+Configure persistent preferences, customize keyboard shortcuts, toggle terminal display buffers, and manage runtime CLI parameter overrides.
+
+Setting up preferences
+Section titled “Setting up preferences”
+
+Antigravity CLI stores user preferences in a minimal, forward-compatible JSON configuration profile.
+
+Configuration file location
+Section titled “Configuration file location”
+
+The persistent settings are saved in a plain JSON format:
+
+~/.gemini/antigravity-cli/settings.json
+
+The CLI leverages sparse persistence by writing only values to disk that differ from their system defaults. This keeps your configuration file clean, minimal, and fully forward-compatible with future updates.
+
+Editor autocomplete and validation
+Section titled “Editor autocomplete and validation”
+
+Antigravity publishes a JSON Schema for settings.json. Editors that support JSON Schema, such as VS Code and JetBrains IDEs, use it for autocomplete, hover descriptions, and validation. To turn it on, add a $schema key at the top of the file:
+
+{
+  "$schema": "https://antigravity.google/schemas/v1/settings.json",
+  "agentMode": "accept-edits",
+  "colorScheme": "tokyo night",
+  "notifications": true
+}
+
+The CLI ignores $schema and keeps it when it saves the file.
+
+Other configuration files
+Section titled “Other configuration files”
+
+Keyboard shortcuts, hooks, MCP servers, and plugins are configured in their own files:
+
+Keyboard shortcuts: ~/.gemini/antigravity-cli/keybindings.json. /keybindings opens the file in your editor. Refer to Keybindings configuration.
+Hooks: ~/.gemini/config/hooks.json for all workspaces, or <workspace>/.agents/hooks.json for one workspace. /hooks adds, edits, and turns hooks on or off, and saves new hooks to the global file. Hooks don’t go in settings.json: the CLI keeps a hooks key there but never loads it. Refer to Hooks.
+MCP servers: ~/.gemini/config/mcp_config.json for all workspaces, which you can manage with /mcp, or <workspace>/.agents/mcp_config.json for one workspace. Use names that differ from your global servers: when two files use the same name, the server that is already running keeps it. Refer to MCP.
+Plugins: Installed in ~/.gemini/config/plugins/<plugin>/, or in <workspace>/.agents/plugins/<plugin>/ for one workspace. Each plugin can have a plugin.json manifest, described by the plugin manifest schema. Refer to Plugins.
+How the CLI reads and saves settings.json
+Section titled “How the CLI reads and saves settings.json”
+Only non-default values are saved. When you change a setting with /config, /model, /effort, /statusline, /title, or /permissions, or choose to always allow or deny an action at a permission prompt, the CLI saves only the keys whose values differ from the defaults. Setting an option back to its default removes its key. The CLI replaces the file in one step and makes it readable only by your user (0600).
+The file is normalized at startup. When the CLI starts with a valid file, it rewrites the file in its own format, which also removes keys that are set to their default values.
+Unknown keys are kept. The CLI ignores keys it doesn’t recognize, such as $schema or a setting from a newer version, and keeps them when it saves the file.
+Problems are reported before your session starts. If a key has the wrong type or an unrecognized value, or the file isn’t valid JSON, the CLI opens a Settings Error screen that names the file and the problem. The file isn’t changed until you choose what to do.
+
+For example, an unrecognized colorScheme value opens this screen:
+
+The screen offers three choices:
+
+Exit and fix manually: Quits the CLI so you can edit the file.
+Continue with defaults this session: Starts the session without changing the file. For an invalid value, the CLI uses the default for that key and applies the rest of your settings, and the next time it saves a setting, it drops the invalid value. If the file isn’t valid JSON, the CLI uses all defaults and doesn’t save any setting changes until you fix the file.
+Overwrite the file with defaults: After you confirm, saves a copy of the file next to it as settings.json.corrupted.<timestamp> and resets every setting to its default, including the permission rules in the file.
+The interactive settings panel
+Section titled “The interactive settings panel”
+
+To edit settings directly inside your active terminal session without opening raw JSON files:
+
+Type /config (or its alias /settings) inside the prompt panel and press ENTER. The Settings panel opens below the prompt and lists each setting with its current value:
+
+Navigate between available options using ↑/↓, or start typing to filter the list in Search.
+
+Press ←/→ to change the highlighted setting, or press ENTER to open its options, highlight a value, and press ENTER to save. Changes are saved right away.
+
+Press ESC to close the panel. If you’ve typed in Search, the first ESC clears it. In an open option list, ESC cancels.
+
+Command-line overrides
+Section titled “Command-line overrides”
+
+You can temporarily override persistent preferences for individual terminal sessions using CLI command flags:
+
+agy --sandbox --model="Gemini 4 Hydrogen"
+
+When a flag overrides a setting, /config names the flag after that setting’s value. For example, with --sandbox:
+
+Sandbox Mode                 on (overridden by --sandbox)
+
+Flag overrides apply only to the current session and aren’t saved to settings.json.
+
+Visual rendering modes
+Section titled “Visual rendering modes”
+
+The TUI renders in one of two visual modes, set by the Rendering Mode (altScreenMode) option in /config.
+
+Alt-screen mode (always)
+Section titled “Alt-screen mode (always)”
+
+This mode opens a dedicated display screen using the terminal’s alternate buffer, creating an immersive, standalone app interface:
+
+Key features: Integrated scrollback, mouse-wheel scrolling support, custom rendered scrollbar, and clean terminal state restoration on exit.
+Best used for: Standard local development sessions in advanced terminal emulators (such as iTerm2, Ghostty, or WezTerm).
+Inline mode (never)
+Section titled “Inline mode (never)”
+
+This mode renders output sequentially directly within your terminal’s standard stdout pipeline:
+
+Key features: Preserves entire session history inside your emulator’s native scrollback buffer, does not capture mouse inputs, and works seamlessly alongside standard command outputs.
+Best used for: Remote SSH terminals, terminal multiplexers such as tmux or screen, and low-bandwidth remote sessions.
 
 Note
 
-Quick navigation: Type / in any chat input or terminal prompt to open the interactive command autocompletion menu.
-
-Overview
-Section titled “Overview”
-
-Modern software development requires different modes of agent interaction depending on the complexity and scope of the task:
-
-Everyday engineering: Standard prompts for interactive feature development, navigation, and refactoring.
-Deep reasoning: Multi-agent exploration and independent verification.
-Structured planning: Interactive requirement interviews and reviewable plans before modifying code.
-Long-horizon campaigns: Collaborative multi-agent teams for repository-scale migrations.
-Background tools: Sandboxed browser research, scheduled automations, and side queries.
-
-Slash commands give you precise, instantaneous control over these capabilities.
-
-Command catalog
-Section titled “Command catalog”
-
-The following table provides a complete reference for all public slash commands:
-
-/boost
-Reasoning
-Multi-agent deep reasoning for complex bugs, race conditions, and algorithms.
-Paid plans
-Seconds to hours
-/teamwork
-Reasoning
-Collaborative agent teams for repo-scale migrations, simulation, and research.
-Paid plans
-Hours to days
-/goal
-Reasoning
-Autonomous execution until the goal is achieved without intermediate pauses.
-All plans
-Minutes to hours
-/plan
-Planning
-Researches code, conducts requirement interviews, and drafts a reviewable plan artifact.
-All plans
-Minutes
-/grill-me
-Planning
-Interviews you one question at a time, with a recommended answer for each, to align on design details and edge cases.
-All plans
-Minutes
-/learn
-Customization
-Distills session feedback and corrections into persistent Rules or Skills.
-All plans
-Immediate
-/plugin
-Customization
-Opens the interactive Plugins Manager or manages and creates plugins.
-All plans
-Immediate
-/schedule
-Automation
-Schedules an instruction as a one-time timer or recurring cron job.
-All plans
-Scheduled
-/browser
-Tools
-Launches a sandboxed browser subagent for web research and UI inspection.
-All plans
-Minutes
-/btw
-Tools
-Asks a quick contextual question in the background without pausing work.
-All plans
-Immediate
-/generative_ui
-Tools
-Builds interactive widgets, such as diagrams, charts, and explainers, as HTML artifacts or inline in the conversation. Antigravity App only.
-All plans
-Minutes
-Reasoning and autonomy
-Section titled “Reasoning and autonomy”
-/boost
-Section titled “/boost”
+Default rendering: With Rendering Mode set to default (native terminal (inline) in /config), the conversation renders inline, and full-screen views such as the diff viewer, the artifact viewer, and /help open in the alternate screen. Setting altScreenMode to never in settings.json keeps those views inline too. If your terminal doesn’t support the alternate screen, the CLI always renders inline.
+
+Configuration options reference
+Section titled “Configuration options reference”
+
+The interactive settings panel (/config) and settings.json allow you to customize the CLI’s behavior across several categories. Each option lists its settings.json key in parentheses. For one table of every key with its type and default, refer to the CLI reference.
+
+Safety and permissions
+Section titled “Safety and permissions”
+
+Manage how the agent interacts with your system and codebase:
+
+Agent Mode (agentMode): Controls the session execution mode for file edits, command evaluation, and planning (can also be set per session with --mode or cycled with SHIFT + TAB; refer to Choose an execution mode):
+auto (the default since v1.5.7 where auto mode is available): Automatically approves workspace file edits, allows reading files outside your workspace without prompting in v1.5.14+ (creating or editing outside-workspace files still asks for approval), runs terminal commands inside the terminal sandbox by default, and automatically evaluates commands that need to run outside the sandbox so safe, reversible commands run without prompting while risky or irreversible commands pause for approval (shown as auto in the bottom-right status bar and Auto mode: edits & safe commands auto-approved (shift+tab to cycle) in the prompt input box).
+default (select default in /config, or set agentMode to ""): Prompts for interactive diff review before modifying or creating files, and follows toolPermission for commands.
+accept-edits: Automatically approves workspace file edits and creations while continuing to follow toolPermission for commands.
+plan: Prepends /plan so the agent analyzes the codebase and outlines a plan before making edits.
+Tool Permission (toolPermission): Controls when the agent asks for your approval before it uses a tool outside auto mode (and for strict and always-proceed overrides). Deny rules in your permissions block an action in every mode:
+request-review (default toolPermission value): Prompts for your approval before running write, bash, web, or MCP tools, unless an allow rule covers the action.
+proceed-in-sandbox: Runs terminal commands without prompting when Sandbox Mode is on and the command runs inside the terminal sandbox; otherwise prompts for review.
+strict: Prompts before every tool action, including file reads, even when an allow rule matches (overrides auto mode).
+always-proceed: Runs terminal commands, web requests, and MCP tools without prompting, except actions that match an ask or deny rule (highest risk, use with caution; overrides auto mode).
+Artifact Review (artifactReviewPolicy): Controls whether the agent stops for your review when it asks for feedback on an artifact, such as an implementation plan, before it continues. It doesn’t affect file edits, which Agent Mode controls:
+asks-for-review (default; asks for review in /config): The agent always waits for your review.
+agent-decides (agent decides): Currently works the same as asks-for-review.
+always-proceed (always proceeds): The agent continues without waiting for your review.
+Sandbox Mode (enableTerminalSandbox): When enabled (on), restricts all agent-initiated terminal commands to a secure OS container. When auto mode is active, the terminal sandbox is enabled automatically and only commands that need to run outside the sandbox are evaluated for automatic approval.
+Non-Workspace Access (allowNonWorkspaceAccess): When enabled (on), lets the agent read and edit files outside your workspace folders, subject to your Tool Permission, Agent Mode, and permission rules (in auto mode in v1.5.14+, reading outside-workspace files is already allowed by default, while creating or editing them still asks unless this setting is enabled or a write_file allow rule matches). Set to off by default for safety.
 
-Activates the on-demand three-tier multi-agent reasoning hierarchy (Orchestrator -> DeepCoder / DeepInvestigator -> isolated workers). It explores multiple hypotheses, runs test suites, and independently verifies solutions before returning results.
+Note
+
+auto mode is available in v1.3.5+ on macOS and Linux and v1.4.4+ on Windows, except for business and enterprise accounts. If agentMode is set to auto where auto isn’t available, the CLI starts in default mode. Starting in v1.4.4, if the sandbox isn’t available on your machine (for example, on Windows 10, earlier Windows 11 builds, or Linux hosts and some containers that block unprivileged user namespaces), Sandbox Mode has no effect, /config hides it along with proceed-in-sandbox and auto, and a saved proceed-in-sandbox behaves like request-review.
+
+Display and rendering
+Section titled “Display and rendering”
+
+Customize the visual experience of the TUI:
+
+Rendering Mode (altScreenMode): Controls how the TUI uses your terminal:
+default (native terminal (inline)): Renders the conversation inline in your terminal’s scrollback and opens full-screen views, such as the diff viewer, in the alternate screen.
+always (no flickering (altscreen)): Runs the whole TUI in the alternate screen, with its own scrollback, mouse-wheel scrolling, and scrollbar.
+never (settings.json only): Never uses the alternate screen, even for full-screen views.
+Color Scheme (colorScheme): Selects the visual theme: terminal (default; uses your terminal’s colors), light, solarized light, colorblind-friendly light, dark, solarized dark, colorblind-friendly dark, or tokyo night.
+Animation Speed (runningLightSpeed): Adjusts the speed of the progress indicator animation (fast, medium (default), slow, or off).
+Verbosity (verbosity): Controls how much of the agent’s work the conversation shows:
+high: Shows every tool call, command, and thought in full.
+medium (default): Groups related tool calls and thoughts into short summaries while keeping commands and responses visible.
+low: Shows only the agent’s responses and collapses tool activity into a token usage summary.
+Show Active Tasks (hideActiveItems): Shows active subagents and background tasks below the prompt box. On by default; turning it off saves "hideActiveItems": true.
+Copy on Select (copyOnSelect): In alt-screen mode, copies text to the clipboard when you release a mouse selection. On by default. When it’s off, the artifact viewer uses your terminal’s own text selection.
+Editor and notifications
+Section titled “Editor and notifications”
+
+Configure integrations with your host environment:
+
+Editor (editor): The external editor the CLI opens for artifacts and files, and for composing prompts (CTRL + G). Defaults to auto, which uses $EDITOR and, if it isn’t set, falls back to vim on macOS and Linux or to edit and then notepad on Windows. You can also choose vim or emacs, or enter another command with other….
+Editor Mode (editorMode): The editing model used inside the CLI prompt itself. Defaults to default (flat text editing); set it to vim for modal editing. Refer to Vim editor mode. This is independent of the editor setting above, which only selects an external program.
+Editor Mode › Insert First (vimInsertFirst): Appears when Editor Mode is vim. When enabled, the prompt starts in Insert mode and a bare ENTER submits. Off by default.
+Notifications (notifications): When enabled (on), rings the terminal bell and shows a desktop notification when the agent needs your approval or an answer, or finishes its turn. Off by default.
+Conversations
+Section titled “Conversations”
+
+Control how follow-up messages are sent and how past conversations are listed:
+
+Queued Messages (queuedMessages): Controls what happens to a message you send while the agent is working. queue (default, Queue) holds it until the current turn ends, and send-immediately (Send Immediately) sends it into the current turn so the agent reads it after its current step finishes. Press ALT + M to send one message the other way.
+Conversation Picker Grouping (pickerGrouping): Controls how the /resume picker lists conversations. none (default) shows one list, most recent first, and grouped groups conversations by workspace. Press CTRL + F in the picker to switch views for that session only.
+AI credits and feedback
+Section titled “AI credits and feedback”
 
-To invoke Boost for an algorithmic optimization, run the following command:
+Manage usage, tips, and telemetry:
+
+Use AI Credits (useG1Credits): When enabled (on), allows the CLI to use your AI credits for model requests after your plan’s quota runs out. Off by default. This option isn’t shown for business accounts.
+Enable Telemetry: When enabled (on), the CLI collects usage data to help Google improve Antigravity. This choice is saved with your account instead of in settings.json, and it’s always off for business accounts.
+Show Tips (showTips): Toggles the display of helpful usage tips while the agent is generating responses. On by default.
+Show Feedback Survey (showFeedbackSurvey): Enables periodic brief surveys after task completions to help improve the experience. On by default.
+Settings available only in settings.json
+Section titled “Settings available only in settings.json”
 
-/boost Optimize the sparse matrix multiplication routine using SIMD intrinsics and benchmark throughput.
+The following keys don’t have a /config option. Add them to settings.json to change them:
 
-For detailed architectural documentation and CLI keybindings, refer to the Boost deep reasoning guide and the CLI reference.
+clearScrollbackOnResize (boolean, default true): In inline rendering, clears your terminal’s scrollback when the CLI redraws the conversation, such as after you resize the window. Set to false to keep earlier terminal output.
+disableSlashCommands (boolean, default false): In headless mode (-p), sends prompts that start with / to the model as typed instead of running them as slash commands or skills. Same as the --disable-slash-commands flag.
+historySize (integer, default 2000): Number of prompt history entries kept on disk. The CLI trims the history when it exits: -1 keeps every entry, and 0 clears the history.
+model (string, default ""): The model you chose with /model, saved by its label. If that model is no longer available, the CLI uses the default model and shows a warning.
+modelProvider (string, default ""): Set to "gemini" to send model requests directly to the Gemini API with the key in GEMINI_API_KEY. Refer to Using a Gemini API key.
+trustedWorkspaces (string[], default []): Folders you chose to trust when the CLI asked. The CLI adds entries for you.
+useTerminalCursor (boolean, default false): Uses your terminal’s own cursor shape instead of a block cursor.
 
-/teamwork
-Section titled “/teamwork”
+For the keys that take an object, such as permissions, refer to Object settings.
 
-Initiates the multi-agent framework for multi-day engineering campaigns, subsystem rewrites, and open-ended scientific research. Begins with an interactive scoping interview led by the Sentinel to draft a binding specification plan.
+Object settings
+Section titled “Object settings”
 
-To launch a multi-agent migration, run the following command:
+These keys take a JSON object as their value.
 
-/teamwork Migrate our REST backend from Express to Fastify with full test parity and benchmarks.
+permissions
+Section titled “permissions”
 
-For complete multi-agent lifecycle documentation and engineering patterns, refer to the Teamwork agent teams guide.
+Allow, ask, and deny rules for the agent’s tools. Each rule is an action(target) string, such as command(git status) or read_url(github.com), with no space before the opening parenthesis. A deny rule takes precedence over an ask rule, and an ask rule takes precedence over an allow rule. The CLI ignores rules it can’t parse. For the supported actions and how targets match, refer to Agent permissions.
 
-/goal
-Section titled “/goal”
+{
+  "permissions": {
+    "allow": ["command(git status)", "read_url(github.com)"],
+    "ask": ["command(git push)"],
+    "deny": ["write_file(.env)"]
+  }
+}
 
-Instructs the agent to work continuously until the specified objective is fully achieved. The agent autonomously runs builds, diagnoses errors, and applies corrective edits without pausing for turn-by-turn confirmations.
+These are the rules in the Global scope of /permissions. The CLI combines them with the rules in the Project and Shared scopes.
 
-To run a test suite repair autonomously, run the following command:
+statusLine and title
+Section titled “statusLine and title”
 
-/goal Fix all failing unit tests in the authentication package and ensure 100% pass rate.
+Run your own script to draw the status line below the prompt box, or to set the terminal window title. Both keys take an object with these properties:
 
-For details on how goal mode intercepts stops, audits deliverables, and how to cancel a goal, refer to the Goal command guide.
+command (string): Shell command to run, through sh -c (cmd /c on Windows). It receives the session state as JSON on stdin. A leading ~ expands to your home directory.
+type (string, default "command"): Optional. "command" is the only supported type.
+enabled (boolean, default true): false stops running command but keeps it in settings.json. For statusLine, the built-in status line shows instead.
+padding (integer, default 0): statusLine only. Blank lines above the status line.
+stack_with_default (boolean, default false): statusLine only. When true, shows your status line below the built-in one instead of replacing it.
 
-Planning and requirements
-Section titled “Planning and requirements”
-/plan
-Section titled “/plan”
+Don’t set these keys to true or false. The CLI reads a boolean as {"enabled": true} or {"enabled": false} without a command, so no script runs. To turn a script off and keep it, set "enabled": false inside the object. For script examples and the JSON that scripts receive, refer to Status line customization and Terminal title customization.
 
-The /plan slash command facilitates structured planning, codebase exploration, and requirements discovery before jumping directly into execution. It makes sure complex tasks are well-understood, properly scoped, and organized before code changes are made.
+sandboxProxy
+Section titled “sandboxProxy”
 
-How it works
-Section titled “How it works”
+Sends network traffic from sandboxed terminal commands through your own HTTP proxy instead of the CLI’s built-in proxy. It applies only while the terminal sandbox is on, and your proxy then has to enforce any read_url rules.
 
-When you invoke /plan, Antigravity runs a four-step workflow:
+{
+  "sandboxProxy": {
+    "http": {
+      "address": "proxy.example.com:3128",
+      "certFile": "/etc/ssl/certs/proxy-ca.pem"
+    }
+  }
+}
 
-Analysis and discovery: The agent examines your prompt, analyzes the workspace, reads relevant source files, and discovers dependencies or potential roadblocks.
-Clarification and interviewing: If details are underspecified or architectural decisions are ambiguous, the agent conducts a focused interview with you (leveraging interactive question prompts or structured options) to clarify requirements and trade-offs.
-Structured plan creation: The agent creates a comprehensive Implementation Plan artifact detailing the high-level approach, step-by-step task breakdowns with verification gates, and potential risks.
-User review and approval: The agent presents the plan artifact for your review. Once you review, comment on, or approve the plan, the agent transitions into execution mode.
-When to use /plan
-Section titled “When to use /plan”
+Set address (the proxy’s host:port) together with certFile (the proxy’s CA certificate), and username together with password if your proxy needs them. If either pair is incomplete, the CLI ignores sandboxProxy.
 
-Use /plan in the following scenarios:
+customModelsConfig and gcp
+Section titled “customModelsConfig and gcp”
+customModelsConfig: Adds models to /model when you use a Gemini API key. The CLI reads it only when modelProvider is "gemini" and GEMINI_API_KEY is set, and ignores it when you sign in with a Google Account. Each entry under customModels needs a modelName in the form gemini-api://<base_url>/models/<model>, and can set a label for /model.
+gcp: Saved by the Use a Google Cloud project sign-in option: project is the project ID, and location is global, us, or eu. The CLI uses them to fill in the next sign-in, so you don’t need to edit them.
+Custom status lines and terminal titles
+Section titled “Custom status lines and terminal titles”
 
-Complex refactors: When refactoring architectural components across multiple files or packages.
-Ambiguous requirements: When starting a feature with open questions, trade-offs, or missing specifications.
-High-risk changes: For database migrations, core protocol changes, or security-sensitive updates where an upfront checklist and risk assessment are critical.
-Collaborative alignment: When you want to review and guide the agent’s proposed steps before any code modifications occur.
-Usage examples
-Section titled “Usage examples”
+For advanced TUI environment integrations, you can toggle active metrics or deploy custom scripts to generate dynamic status bars and modify your terminal window titles:
 
-To plan a specific task, run /plan with your objective:
+Status line customization: Learn how to manage the status indicator panel and construct custom formatted status line shell scripts.
+Terminal title customization: Learn how to toggle window title outputs and pipe live agent states into your window headers.
+Keybindings configuration
+Section titled “Keybindings configuration”
 
-/plan Refactor our authentication middleware to support OIDC token verification with JWKS caching
+You can customize almost all keyboard shortcuts in the TUI by mapping keys to specific workspace commands.
 
-To begin an interactive discovery session for the current workspace context without a predefined prompt:
+Keybindings file location
+Section titled “Keybindings file location”
 
-/plan
+Custom maps are stored alongside your primary settings profile:
 
-For complete workflow details, refer to the Plan slash command guide and the Implementation plan artifact guide.
+~/.gemini/antigravity-cli/keybindings.json
+Format and customization
+Section titled “Format and customization”
 
-/grill-me
-Section titled “/grill-me”
+The JSON structure maps a single TUI command action to an array of hotkey sequences:
 
-Has the agent interview you about a task before it starts work. The agent asks one question at a time and recommends an answer for each. It explores the codebase instead of asking you anything the code can answer, and keeps going until you share the same understanding of the task.
+{
+  "cli.clear_screen": ["ctrl+l"],
+  "prompt.insert_newline": ["shift+enter", "ctrl+j"],
+  "edit.open_editor": ["ctrl+g"]
+}
 
-To align on design constraints, run the following command:
+To completely disable a default hotkey, map its action to an empty array []. If your JSON schema is malformed or invalid, the CLI falls back to system defaults for those specific actions and loads the remaining valid mappings.
 
-/grill-me I want to redesign the notification dispatch queue to support priority scheduling.
+Note
 
-To turn your answers into a reviewable plan, stack it with /plan (/plan /grill-me <task>). For complete workflow details, refer to the Grill me command guide.
+Protected keys: The system protects three navigation actions, which you can’t disable: cli.exit (CTRL + D), cli.escape (ESC / CTRL + C), and cli.enter (ENTER).
 
-Workflows and customization
-Section titled “Workflows and customization”
-/learn
-Section titled “/learn”
+Restoring defaults
+Section titled “Restoring defaults”
 
-Analyzes recent corrections, user feedback, and debugging resolutions from your active session, distilling them into persistent project rules (AGENTS.md, GEMINI.md, or .agents/rules/*.md) or reusable agent skills (.agents/skills/<name>/SKILL.md). The agent proposes changes in a learning_proposal.md artifact and writes files only after you approve.
+To revert all keys back to system defaults, delete the keybindings profile:
 
-To capture recent session patterns into persistent rules, run the following command:
-
-/learn Save our database transaction retry pattern as a project rule for all future database changes.
-
-For the proposal workflow and the full list of rule and skill locations, refer to the Learn command guide and the Rules documentation.
-
-/plugin
-Section titled “/plugin”
-
-Manages installed plugins, browses the Marketplace, and packages reusable skills, rules, subagents, MCP servers, and hooks into a single deployable plugin bundle.
-
-In the Antigravity CLI, running /plugin (or its alias /plugins) opens the interactive Plugins Manager panel with Installed and Discover tabs, or executes inline subcommands directly (<marketplace-name> supports the official marketplace, antigravity-plugins-official):
-
-/plugin
-/plugin install <plugin-name>@antigravity-plugins-official
-/plugin install <local-path>
-/plugin list
-
-In the Antigravity App, you can also invoke /plugin with natural-language instructions to enable, disable, install, or scaffold custom plugins.
-
-For complete plugin manifest and marketplace documentation, refer to the Plugins guide and the Marketplace guide.
-
-Automation and scheduling
-Section titled “Automation and scheduling”
-/schedule
-Section titled “/schedule”
-
-Configures the agent to execute a prompt at a specified future time or on a recurring cron schedule using background scheduled tasks.
-
-To set up a daily cleanup routine, run the following command:
-
-/schedule "0 9 * * 1-5" Run git fetch, prune stale local branches, and summarize pending PR reviews.
-
-For timer and cron parameters, managing active schedules, and how /schedule differs from persistent Automations, refer to the Schedule command guide and the Sidecars and scheduled tasks guide.
-
-Tools and context
-Section titled “Tools and context”
-/browser
-Section titled “/browser”
-
-Spawns a sandboxed Chrome browser subagent capable of navigating web pages, reading documentation, inspecting DOM elements, capturing visual screenshots, and verifying frontend layouts.
-
-To verify a local web server layout, run the following command:
-
-/browser Open http://localhost:3000/dashboard, verify that the analytics charts render, and capture a screenshot.
-
-For the subagent’s full tool set, session recordings, and example tasks, refer to the Browser command guide.
-
-/btw
-Section titled “/btw”
-
-Submits an out-of-band query that runs in a lightweight background thread without interrupting or pausing the primary agent’s active execution.
-
-To ask an aside while an implementation is running, run the following command:
-
-/btw Which file did you say defines the UserSession interface?
-
-For CLI card navigation, history browsing, and /copy btw clipboard support, refer to the Side question (/btw) command guide.
-
-/generative_ui
-Section titled “/generative_ui”
-
-Has the agent build an interactive widget, such as a diagram, chart, or step-by-step explainer, as an HTML artifact that you open in the side panel. Compact widgets can also appear inline in the conversation. Available in the Antigravity App only.
-
-To see how a request moves through your middleware, run the following command:
-
-/generative_ui Show a simple left-to-right diagram of a request going from the client through requireApiKey and the bookmarks router to the database, with a toggle for a valid or invalid API key. Use icons, short labels, and no code.
-
-For placement, sizing, and sandbox details, refer to the Generative UI command guide.
-
-Command selection guide
-Section titled “Command selection guide”
-
-The following decision guide outlines when to use each command based on your task requirements:
-
-Primary Objective	Recommended Command	Key Capability
-Complex bug, race condition, or algorithmic puzzle	/boost	Multi-agent deep reasoning with isolated verification loops.
-Multi-day project, repository migration, or research	/teamwork	Collaborative agent teams with scoping interviews and milestone roadmaps.
-Feature requiring review before making code edits	/plan	Researches code, interviews requirements, and generates a reviewable plan.
-Vague requirements needing architectural alignment	/grill-me	Conducts a step-by-step interview to clarify edge cases and constraints.
-Task that should run continuously until 100% complete	/goal	Autonomous execution without turn-by-turn confirmation pauses.
-Distill recent corrections into permanent project rules	/learn	Analyzes session patterns and writes persistent rules and skills.
-Discover, install, or manage plugins and marketplace bundles	/plugin	Interactive Plugins Manager in the CLI and conversational plugin management.
-Web research, UI validation, and layout inspection	/browser	Sandboxed Chrome browser subagent for live page interactions.
-One-shot countdown timer or recurring background schedule	/schedule	Runs instructions in the background on cron schedules.
-Quick side query without pausing primary agent work	/btw	Lightweight out-of-band query executed in the background.
-Visual explanation, diagram, chart, or clickable prototype	/generative_ui	Interactive HTML widgets in the side panel or inline in the conversation (Antigravity App only).
-Cross-surface compatibility
-Section titled “Cross-surface compatibility”
-
-Public slash commands are supported across Antigravity developer surfaces:
-
-Surface	Input Method	Navigation and Management
-Antigravity App (Desktop and Web)	Type / in the prompt input or select from the command menu.	Model selector dropdown, Artifact review panel, Visual diff viewer.
-Antigravity CLI	Type / in the interactive prompt box.	/agents panel, ALT+J (switch threads), CTRL+O (trajectory).
+rm ~/.gemini/antigravity-cli/keybindings.json
 Next steps
 Section titled “Next steps”
 
-Explore related documentation and guides:
+Now that you configured your environment, review security controls and extensibility options:
 
-Boost deep reasoning (/boost): Dive deep into the three-tier multi-agent reasoning hierarchy.
-Plan slash command (/plan): Conduct structured planning, requirement discovery, and interactive interviews.
-Teamwork agent teams (/teamwork): Learn how collaborative agent teams tackle large-scale migrations.
-Side question command (/btw): Ask quick background questions without adding to your conversation history.
-Goal command (/goal): Run long-horizon tasks autonomously until every deliverable is verified.
-Learn command (/learn): Persist session corrections as rules and skills through a reviewable proposal.
-Schedule command (/schedule): Set one-shot timers and recurring cron schedules within a conversation.
-Browser command (/browser): Delegate web tasks and UI verification to the browser subagent.
-Generative UI command (/generative_ui): Have the agent show answers as interactive widgets in the Antigravity App.
-Implementation plans artifact guide: Master reviewable planning artifacts and structured workflows.
-Rules: Persist project-wide patterns and conventions.
-Plugins (/plugin) and Marketplace: Discover, install, and package reusable agent extensions.
-Sidecars and scheduled tasks (/schedule): Automate routine maintenance with cron expressions.
+Permissions and sandbox: Manage secure execution containment boundaries.
+Plugins and skills: Create your own custom skills and import legacy plugins.
+CLI reference: Access quick reference sheets listing all configuration options, commands, and default key maps.
 Previous
-Vim editor mode
+Terminal sandbox
 Next
-/agents
+Agent settings
 About Google
 Google Products
 Privacy

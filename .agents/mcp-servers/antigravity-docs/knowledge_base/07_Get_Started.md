@@ -11,18 +11,29 @@ Section titled “Choose your Antigravity”
 Antigravity delivers native agentic assistance across purpose-built product surfaces, with dynamic reasoning controls, multi-agent orchestration, and enterprise-grade security. Evolved from the Agent Manager into a standalone desktop command center (Antigravity App) alongside native terminal, editor, and programmatic SDK interfaces, Antigravity supports both synchronous interactive pair-programming and asynchronous background agent workflows independent of a single IDE. Select any surface below to explore live interface previews, core workflows, and quickstart paths:
 
 SURFACES
-v2.5+
-Antigravity App
+App
 Desktop application
-agy · v1.2+
-Antigravity CLI
+CLI
 Terminal client
-6 IDEs
-For IDEs
+IDEs
 Editor extensions
-Python
-Antigravity SDK
+SDK
 Programmatic runtime
+New Conversation
+Conversation History
+Scheduled Tasks
+Projects
+checkout-service
+Discount Code Validation
+now
+Stripe Webhook Handler
+2h
+inventory-api
+Low Stock Alerts
+1d
+web-storefront
+Order Summary Drawer
+Settings
 checkout-service
 /
 Discount Code Validation
@@ -37,7 +48,7 @@ CheckoutController: Return 400 Bad Request with a clear message for expired code
 Shall I run the checkout test suite to verify?
 
 Ask anything, @ to mention, / for actions
-Gemini 3.8 Flash
+Gemini 4 Neon
 Medium
 
 A standalone desktop application for launching, orchestrating, and inspecting autonomous agent teams with visual diff and plan inspection.
@@ -52,7 +63,7 @@ Every Antigravity surface runs on a shared, highly optimized agent harness co-tr
 Frontier Gemini models
 Gemini 4 & 3.8
 
-Co-trained with Google DeepMind. Powering all local agents with frontier speed, configurable reasoning levels, and large context capacity across Gemini 4 Argon, Gemini 3.8 Flash, and Gemini 3.1 Pro.
+Co-trained with Google DeepMind. Powering all local agents with frontier speed, configurable reasoning levels, and large context capacity across Gemini 4 Neon, Gemini 4 Carbon, Gemini 4 Argon, Gemini 4 Hydrogen, Gemini 3.8 Flash, and Gemini 3.1 Pro.
 
 Model specifications
 Asynchronous subagents
@@ -78,6 +89,7 @@ Google platform integrations
 Curated bundles of skills, MCP servers, and extensions engineered with product teams across Google—including Firebase, Android, Modern Web, Chrome DevTools, Flutter, Google Cloud Data, Maps, Science, and the Antigravity SDK.
 
 View all bundles
+Plugin Marketplace
 Frontier models and dynamic reasoning
 Section titled “Frontier models and dynamic reasoning”
 
@@ -88,20 +100,28 @@ Interactive model and thinking level selector
 Experience the model selector directly below. Antigravity lets you adjust reasoning depth and model speed dynamically per conversation turn.
 
 Model specs and limits
-Free & Plus
-Google AI Pro (Trial)
-Google AI Pro (Paid)
-Google AI Ultra
+Free
+Pro Trial
+Pro Paid
+Ultra
 Enterprise
 Model
-Gemini 4 Argon
-High
-Gemini 3.8 Flash
+Gemini 4 Neon
 Medium
-Fast
+New
+Gemini 4 Carbon
+Medium
+New
+Gemini 4 Hydrogen
+Medium
+New
+Orchestrator
+Gemini 4 Neon Medium
+New
 Claude Sonnet 5.5 (Thinking)
+New
 Claude Opus 5.5 (Thinking)
-GPT-OSS 120B (Medium)
+New
 View Usage
 Product comparison
 Section titled “Product comparison”
@@ -235,7 +255,7 @@ Request, response & telemetry logging
 	
 	
 	
-Capabilities are tailored to each surface's execution target. Enterprise features under IDE Ext. apply to Antigravity IDE extensions (GA in VS Code & Visual Studio; Preview in JetBrains, Zed, and Xcode).
+Capabilities are tailored to each surface's execution target. Enterprise features under IDE Ext. apply to Antigravity IDE extensions (GA in VS Code, Visual Studio, JetBrains, Zed, Xcode, and Eclipse).
 Features guide
 User and enterprise tiers
 Section titled “User and enterprise tiers”
@@ -279,10 +299,10 @@ Get Started
 
 Install the Antigravity App, set up the CLI, integrate the SDK, and configure IDE extensions.
 
-CONCEPTS
+CONCEPTS & GUIDES
 Learn
 
-Master foundational concepts including Workspaces, Git Worktrees, and Sessions.
+Build AI engineering fundamentals (prompting, context, and agents), then follow step-by-step build guides.
 
 EXTENSIBILITY
 Extend

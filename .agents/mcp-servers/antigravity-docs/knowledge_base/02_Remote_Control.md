@@ -3,7 +3,7 @@ Source URL: https://antigravity.google/docs/remote-control
 
 Remote Control2-0Antigravity AppFeaturesRemote Control Antigravity App FeaturesAntigravity AppAntigravity CLI
 Features
-Learn
+Work remotely
 Remote Control
 Markdown
 AVAILABLE ON:
@@ -24,7 +24,7 @@ Section titled “Enabling Remote Control in the Antigravity App”
 
 You can enable Remote Control directly from the Antigravity App settings:
 
-Open the Settings panel by pressing Cmd + , (or Ctrl + , on Linux and Windows), or click Settings at the bottom of the left sidebar.
+Open the Settings panel by pressing CMD + , (or CTRL + , on Linux and Windows), or click Settings at the bottom of the left sidebar.
 Navigate to the Application section.
 Toggle Enable Remote Control to On.
 (Optional) Enter a Device Name (for example, workstation-primary or server-machine) to easily identify this machine in your instance list.
@@ -55,12 +55,14 @@ Section titled “Next steps”
 
 Explore related documentation and guides:
 
+Connect over SSH: Open a remote Linux machine directly in an Antigravity App window over OpenSSH.
+Remote Agents: Run agent sessions in an isolated remote environment without keeping a local machine online.
 Settings overview: Explore configuration options across Antigravity.
 Permissions and security: Configure permission presets and tool access rules.
 Previous
-Mentions and quoting
+Chrome profile
 Next
-Search and command palette
+Connect over SSH
 About Google
 Google Products
 Privacy

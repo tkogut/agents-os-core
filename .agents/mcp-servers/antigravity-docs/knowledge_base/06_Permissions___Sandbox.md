@@ -1,15 +1,16 @@
 # Permissions & Sandbox
 Source URL: https://antigravity.google/docs/permissions
 
-Permissions2-0Antigravity AppFeaturesPermissions Antigravity App FeaturesAntigravity AppAntigravity CLI
+Permissions2-0Antigravity AppFeaturesPermissions Antigravity App FeaturesAntigravity AppAntigravity CLIIDE ExtensionsAntigravity IDE
 Features
-Learn
+Security and settings
 Permissions
-Overview
 Markdown
 AVAILABLE ON:
 Antigravity App
 Antigravity CLI
+IDE extensions
+Antigravity IDE
 Agent permissions
 Section titled “Agent permissions”
 
@@ -40,20 +41,20 @@ The permission preset controls how agent actions are approved. Your configured a
 
 Preset	Terminal sandbox	Terminal Commands	File Access	MCP & Web
 Request Review	Disabled	Always ask	Workspace only	Ask
-Default	Enabled	Allowed in sandbox; ask outside	Workspace + temp dirs	Ask
-Auto (Preview)	Enabled	Allowed in sandbox; checked automatically outside	Workspace + temp dirs	Ask
+Default (default)	Enabled	Allowed in sandbox; ask outside	Workspace + temp dirs	Ask
+Auto	Enabled	Allowed in sandbox; checked automatically outside	Workspace + temp dirs	Ask
 Turbo	Disabled	Allowed (unrestricted)	Full filesystem	Allowed
 
 The two presets that use the sandbox work as follows:
 
-Default (“Ask before sensitive operations.”): Terminal commands run inside the isolated Terminal sandbox with access restricted to your workspace and temp directories and no network access. When a command needs network connectivity or host resources, the agent requests to run it outside the sandbox—prompting for your approval unless covered by a command(...) allow rule.
-Auto (Preview) (“Automatically decide if commands run.”): Commands also run inside the terminal sandbox by default. When a command needs to run outside the sandbox, Antigravity automatically evaluates it so safe, reversible commands run without prompting, while risky or irreversible commands still ask for your approval.
+Default (“Ask before sensitive operations.”; default): Terminal commands run inside the isolated Terminal sandbox with access restricted to your workspace and temp directories and no network access. When a command needs network connectivity or host resources, the agent requests to run it outside the sandbox—prompting for your approval unless covered by a command(...) allow rule.
+Auto (“Automatically decide if commands run.”): Commands also run inside the terminal sandbox by default. When a command needs to run outside the sandbox, Antigravity automatically evaluates it so safe, reversible commands run without prompting, while risky or irreversible commands still ask for your approval.
 
 Refer to Agent settings for more detail on each preset.
 
 Note
 
-Auto (Preview) is available in v2.23.0+. It isn’t currently available for business or enterprise accounts, including Antigravity in Gemini Enterprise.
+Default is selected by default (Request Review if the Terminal sandbox isn’t available). Auto (shown as Auto (Preview) in version 2.29.0 and earlier) is available in v2.23.0+ on macOS and Linux and v2.26.0+ on Windows when the sandbox is available. It isn’t currently available for business or enterprise accounts, including Antigravity in Gemini Enterprise.
 
 Change your permission preset
 Section titled “Change your permission preset”
@@ -63,7 +64,7 @@ You can set a preset for all projects, override it for a single project, or swit
 For all projects
 Section titled “For all projects”
 
-To change the preset for all projects, open Settings > General > Global Permissions > Permission Preset:
+To change the preset for all projects, open Settings > General > Global Permissions > Permission Preset (Permissions > This Computer if remote agents are available to you):
 
 The checkmark marks your current global preset.
 
@@ -89,16 +90,18 @@ read_file	read_file(/path), read_file(dir), or read_file(*)	Ask (Allowed in work
 write_file	write_file(/path) or write_file(*)	Ask (Allowed in workspace)
 read_url	read_url(domain) or read_url(*)	Ask
 execute_url	execute_url(domain) or execute_url(*)	Ask
+download_url	download_url(domain) or download_url(*)	Ask
 command	command(prefix), command(regex:pattern), or command(*)	Ask (Allowed in sandbox under the Default and Auto presets)
 mcp	mcp(server/tool), mcp(server/*), or mcp(*)	Ask
 
 Each action matches its target as follows:
 
-read_file: Matches absolute paths or paths relative to project workspace roots. Grants recursive read access to all contained files and folders. Using read_file(*) matches all files on the system.
+read_file: Matches absolute paths or paths relative to project workspace roots (when the terminal sandbox is enabled, use absolute paths or * in allow and deny rules). Grants recursive read access to all contained files and folders. Using read_file(*) matches all files on the system.
 write_file: Same as read_file. Implicitly grants read_file for the exact same target path.
 read_url: Matches hostnames and subdomains (for example, google.com covers mail.google.com). Ignores URL path segments. Using read_url(*) matches any domain.
-execute_url: Covers actuating on web elements (clicking, typing) or driving interactive browser workflows on a domain.
-command: Matches by exact word or token prefix literally by default. To match by regular expression, start the target with the regex: prefix (each whitespace-separated token is evaluated as an anchored regular expression ^(?:pattern)$, for example, command(regex:npm run (build.*))). Covers execution both inside and outside the sandbox.
+execute_url: Covers the browser subagent opening or redirecting to a page on a domain. Matches hostnames and regular subdomains and ignores URL path segments, while isolating localhost by :port (for example, localhost:3000 is separate from localhost:8080) and requiring explicit rules for sensitive Google subdomains (such as mail.google.com, docs.google.com, drive.google.com, and console.cloud.google.com). A read_url grant doesn’t cover it.
+download_url: Covers the built-in browser agent in the Antigravity App downloading files from a domain (configurable under Browser Actuation Rules in v2.30.0+, with interactive download prompts in v2.31.0+). Uses the same domain, localhost:port, and sensitive Google subdomain matching rules as execute_url (data: and blob: downloads always ask once, and executable or active-markup file types are blocked). Refer to Browser use permissions and safety guardrails.
+command: Matches by exact word or token prefix literally by default on POSIX shells. To match by regular expression, start the target with the regex: prefix (each whitespace-separated token is evaluated as an anchored regular expression ^(?:pattern)$, for example, command(regex:npm run (build.*))). Covers execution both inside and outside the sandbox.
 mcp: Matches exact MCP tools or all tools on a specified server (applies equally to local and remote MCP servers). Using mcp(*) matches any tool.
 
 Note
@@ -108,17 +111,17 @@ Global wildcard syntax (*): Across all supported action types (such as read_file
 When commands require an exact match
 Section titled “When commands require an exact match”
 
-Certain shell constructs can hide arbitrary command execution behind an otherwise benign prefix—for example, command or process substitution ($(...), backticks, <(...)), arithmetic contexts ($((...))), brace expansion ({a,b}), non-literal command names, network or file descriptor redirections, and developer-tool flags that execute subcommands (such as git -c core.pager=<cmd> or tar --to-command). When Antigravity detects any of these (or cannot cleanly parse the command), it disables prefix matching for the entire command line: the command runs without prompting only if a rule matches the full line character-for-character (or across the full raw line for regex: rules), and otherwise falls back to Ask.
+Certain shell constructs can hide arbitrary command execution behind an otherwise benign prefix, such as command or process substitution ($(...), backticks, <(...)), arithmetic contexts ($((...))), brace expansion ({a,b}), non-literal command names, network or file descriptor redirections, and developer-tool flags that execute subcommands (such as git -c core.pager=<cmd> or tar --to-command). All commands executed in Windows shells (PowerShell, pwsh, and Command Prompt) also require an exact match (v2.33.0+), because their quoting and statement-chaining rules differ from POSIX shells. When Antigravity detects any of these (or cannot cleanly parse the command), it disables prefix matching for the entire command line: the command runs without prompting only if a rule matches the full line character-for-character (or across the full raw line for regex: rules, such as command(regex:git( .*)?)), and otherwise falls back to Ask.
 
 Standard shell composition still prefix-matches normally: pipelines, &&/||/; chains, quoted literals, plain $VAR arguments, simple file redirects, and transparent wrappers (timeout, nohup, nice, env, whose inner command is evaluated on its own). For example, with command(git) in your Allow list, git status && git log runs without prompting, while git log $(whoami) prompts for approval.
 
 Understanding read_url and execute_url across the platform
 Section titled “Understanding read_url and execute_url across the platform”
 
-The read_url permission governs outbound web connectivity across three distinct areas of Antigravity:
+Antigravity checks read_url and execute_url in three areas:
 
 Web page reading: When the agent fetches web page Markdown for research, it checks your read_url grants.
-Browser subagent and tool: When driving Chrome sessions, read_url authorizes loading and viewing the target domain. However, interactive UI actuation (clicking buttons, typing text) is governed independently by execute_url.
+Browser subagent: When the browser subagent opens a page or triggers a file download, it checks your execute_url and download_url grants for that domain, not read_url (and every file upload requires one-time approval, even in Turbo). For details, refer to Browser use and Allowlist and denylist.
 Terminal sandboxing: Any domain granted under read_url is compiled directly into the sandbox’s outbound network allowlist, permitting commands like curl or npm to connect to authorized hosts.
 Cross-platform command and path matching
 Section titled “Cross-platform command and path matching”
@@ -140,7 +143,7 @@ When the agent encounters an operation requiring approval (Ask mode), an interac
 Terminal commands and the sandbox
 Section titled “Terminal commands and the sandbox”
 
-Under the Default and Auto (Preview) presets, the agent runs terminal commands inside an isolated Terminal sandbox, which by default has access only to your workspace and system temp directories, and no network access. Commands can run without manual approval in the sandbox, and your permission grants can further shape what the sandbox can reach:
+Under the Auto and Default presets, the agent runs terminal commands inside an isolated Terminal sandbox, which by default has access only to your workspace and system temp directories, and no network access. Commands can run without manual approval in the sandbox, and your permission grants can further shape what the sandbox can reach:
 
 Paths granted under read_file dynamically populate the sandbox’s read-only filesystem allowlist.
 Paths granted under write_file dynamically populate the sandbox’s read-write filesystem allowlist.
@@ -148,16 +151,16 @@ Domains granted under read_url define outbound network access policies.
 
 Because some commands cannot run in the sandbox—for example, those requiring network access—the agent can still choose to run commands outside the sandbox:
 
-Default: Such commands prompt for your approval unless already allowed or denied by a command rule.
-Auto (Preview) (v2.23.0+): Antigravity automatically evaluates commands that need to run outside the sandbox so safe, reversible commands proceed without prompting, while risky or irreversible commands still require approval.
+Default (default): Commands outside the sandbox prompt for your approval unless already allowed or denied by a command rule.
+Auto: Antigravity automatically evaluates commands that need to run outside the sandbox so safe, reversible commands proceed without prompting, while risky or irreversible commands still require approval.
 Default system behaviors and guardrails
 Section titled “Default system behaviors and guardrails”
 
 When an action isn’t explicitly listed in your Allow, Deny, or Ask lists, Antigravity falls back to secure system defaults:
 
-Commands: Under the Default preset, commands run without prompting inside the sandbox and require approval to run outside it. Under Auto (Preview), safe commands outside the sandbox run without prompting, while sensitive or irreversible commands pause for approval.
+Commands: Under the Default preset, commands run without prompting inside the sandbox and require approval to run outside it. Under Auto, safe commands outside the sandbox run without prompting, while sensitive or irreversible commands pause for approval.
 Workspace files: Reading and writing files inside your active project directory is allowed without prompting, while non-workspace files require approval.
-Web browsing defaults to Ask: Actions for read_url and execute_url default to Ask. Before the agent navigates to or actuates on any web page, it pauses and prompts for your explicit approval unless an allow rule is configured.
+Web browsing defaults to Ask: Actions for read_url and execute_url default to Ask. Before the agent reads or opens a web page, it pauses and prompts for your explicit approval unless an allow rule is configured.
 MCP tools default to Ask: Unconfigured MCP tool calls prompt for approval.
 
 Note
@@ -173,7 +176,7 @@ command(git)                             # Standard git commands
 command(regex:npm run (build|lint|test)) # Allow safe npm scripts using regex
 command(git push)                        # Allow git push, inside or outside the sandbox
 read_file(/var/log/app)                  # Read external log paths
-write_file(src/)                         # Edit relative src/ folder
+write_file(/tmp/build-output)            # Write to external build directory
 read_url(google.com)                     # Fetch Google subdomains
 mcp(linter/*)                            # Run linter MCP tools
 
@@ -182,13 +185,13 @@ The following examples show rules for the Deny list, which defines actions that 
 command(rm -rf)                    # Block destructive deletions
 command(regex:curl .*)             # Block unvetted curl downloads
 command(sudo)                      # Block sudo privileges
-write_file(.git/)                  # Safeguard Git history
+read_file(/home/user/.aws)         # Block AWS credentials
 write_file(/home/user/.ssh)        # Safeguard SSH keys
 
 The following examples show rules for the Ask list, which defines actions that pause for manual confirmation:
 
 command(*)                         # Prompt all commands
-execute_url(aws.amazon.com)        # Prompt AWS console actuation
+execute_url(aws.amazon.com)        # Prompt before opening AWS pages
 mcp(sql/execute_mutation)          # Prompt modifying SQL queries
 Previous permission settings
 Section titled “Previous permission settings”
@@ -219,18 +222,20 @@ read_file	read_file(/path), read_file(dir), or read_file(*)	Ask (Allowed in work
 write_file	write_file(/path) or write_file(*)	Ask (Allowed in workspace)
 read_url	read_url(domain) or read_url(*)	Ask
 execute_url	execute_url(domain) or execute_url(*)	Ask
+download_url	download_url(domain) or download_url(*)	Ask
 command	command(prefix), command(regex:pattern), or command(*)	Ask
 unsandboxed	unsandboxed(prefix), unsandboxed(regex:pattern), or unsandboxed(*)	Ask
 mcp	mcp(server/tool), mcp(server/*), or mcp(*)	Ask
 
 Each action matches its target as follows:
 
-read_file: Matches absolute paths or paths relative to project workspace roots. Grants recursive read access to all contained files and folders. Using read_file(*) matches all files on the system.
+read_file: Matches absolute paths or paths relative to project workspace roots (when the terminal sandbox is enabled, use absolute paths or * in allow and deny rules). Grants recursive read access to all contained files and folders. Using read_file(*) matches all files on the system.
 write_file: Same as read_file. Implicitly grants read_file for the exact same target path.
 read_url: Matches hostnames and subdomains (for example, google.com covers mail.google.com). Ignores URL path segments. Using read_url(*) matches any domain.
-execute_url: Covers actuating on web elements (clicking, typing) or driving interactive browser workflows on a domain.
-command: Matches by exact word or token prefix literally by default. To match by regular expression, start the target with the regex: prefix (each whitespace-separated token is evaluated as an anchored regular expression ^(?:pattern)$, for example, command(regex:npm run (build.*))).
-unsandboxed: Matches command prefixes word-by-word literally by default (or with regex:). Commands matching this grant execute outside container isolation when terminal sandboxing is enabled.
+execute_url: Covers the browser subagent opening or redirecting to a page on a domain. Matches hostnames and regular subdomains and ignores URL path segments, while isolating localhost by :port (for example, localhost:3000 is separate from localhost:8080) and requiring explicit rules for sensitive Google subdomains (such as mail.google.com, docs.google.com, drive.google.com, and console.cloud.google.com). A read_url grant doesn’t cover it.
+download_url: Covers the built-in browser agent in the Antigravity App downloading files from a domain (configurable under Browser Actuation Rules in v2.30.0+, with interactive download prompts in v2.31.0+). Uses the same domain, localhost:port, and sensitive Google subdomain matching rules as execute_url (data: and blob: downloads always ask once, and executable or active-markup file types are blocked). Refer to Browser use permissions and safety guardrails.
+command: Matches by exact word or token prefix literally by default on POSIX shells. To match by regular expression, start the target with the regex: prefix (each whitespace-separated token is evaluated as an anchored regular expression ^(?:pattern)$, for example, command(regex:npm run (build.*))).
+unsandboxed: Matches command prefixes word-by-word literally by default on POSIX shells (or with regex:). Commands matching this grant execute outside container isolation when terminal sandboxing is enabled.
 mcp: Matches exact MCP tools or all tools on a specified server (applies equally to local and remote MCP servers). Using mcp(*) matches any tool.
 
 Note
@@ -240,17 +245,17 @@ Global wildcard syntax (*): Across all supported action types (such as read_file
 When commands require an exact match
 Section titled “When commands require an exact match”
 
-Certain shell constructs can hide arbitrary command execution behind an otherwise benign prefix—for example, command or process substitution ($(...), backticks, <(...)), arithmetic contexts ($((...))), brace expansion ({a,b}), non-literal command names, network or file descriptor redirections, and developer-tool flags that execute subcommands (such as git -c core.pager=<cmd> or tar --to-command). On Windows shells like PowerShell or Command Prompt, commands whose syntax cannot be cleanly split into separate words also fall into this category. When Antigravity detects any of these, it disables prefix matching for the entire command line: the command runs without prompting only if a rule matches the full line character-for-character (or across the full raw line for regex: rules, such as command(regex:git .*)), and otherwise falls back to Ask.
+Certain shell constructs can hide arbitrary command execution behind an otherwise benign prefix, such as command or process substitution ($(...), backticks, <(...)), arithmetic contexts ($((...))), brace expansion ({a,b}), non-literal command names, network or file descriptor redirections, and developer-tool flags that execute subcommands (such as git -c core.pager=<cmd> or tar --to-command). All commands executed in Windows shells (PowerShell, pwsh, and Command Prompt) also require an exact match (v2.33.0+), because their quoting and statement-chaining rules differ from POSIX shells. When Antigravity detects any of these, it disables prefix matching for the entire command line: the command runs without prompting only if a rule matches the full line character-for-character (or across the full raw line for regex: rules, such as command(regex:git( .*)?)), and otherwise falls back to Ask.
 
 Standard shell composition still prefix-matches normally: pipelines, &&/||/; chains, quoted literals, plain $VAR arguments, simple file redirects, and transparent wrappers (timeout, nohup, nice, env, whose inner command is evaluated on its own). For example, with command(git) in your Allow list, git status && git log runs without prompting, while git log $(whoami) prompts for approval.
 
 Understanding read_url and execute_url across the platform
 Section titled “Understanding read_url and execute_url across the platform”
 
-The read_url permission governs outbound web connectivity across three distinct areas of Antigravity:
+Antigravity checks read_url and execute_url in three areas:
 
 Web page reading: When the agent fetches web page Markdown for research, it checks your read_url grants.
-Browser subagent and tool: When driving Chrome sessions, read_url authorizes loading and viewing the target domain. However, interactive UI actuation (clicking buttons, typing text) is governed independently by execute_url.
+Browser subagent: When the browser subagent opens a page or triggers a file download, it checks your execute_url and download_url grants for that domain, not read_url (and every file upload requires one-time approval, even in Turbo). For details, refer to Browser use and Allowlist and denylist.
 Terminal sandboxing: In sandbox mode, any domain granted under read_url is compiled directly into the container’s outbound network allowlist (AllowedDomains), permitting commands like curl or npm to connect to authorized hosts.
 Cross-platform command and path matching
 Section titled “Cross-platform command and path matching”
@@ -289,7 +294,7 @@ When an action isn’t explicitly listed in your Allow, Deny, or Ask lists, Anti
 
 Commands default to Ask: Unconfigured terminal commands (command and unsandboxed) require manual approval unless configured to run without prompting in your settings.
 Workspace files: Reading and writing files inside your active project directory is allowed without prompting, while non-workspace files require approval.
-Web browsing defaults to Ask: Actions for read_url and execute_url default to Ask. Before the agent navigates to or actuates on any web page, it pauses and prompts for your explicit approval unless an allow rule is configured.
+Web browsing defaults to Ask: Actions for read_url and execute_url default to Ask. Before the agent reads or opens a web page, it pauses and prompts for your explicit approval unless an allow rule is configured.
 MCP tools default to Ask: Unconfigured MCP tool calls prompt for approval.
 
 Note
@@ -305,7 +310,7 @@ command(git)                             # Standard git commands
 command(regex:npm run (build|lint|test)) # Allow safe npm scripts using regex
 unsandboxed(git push)                    # Allow git push outside sandbox
 read_file(/var/log/app)                  # Read external log paths
-write_file(src/)                         # Edit relative src/ folder
+write_file(/tmp/build-output)            # Write to external build directory
 read_url(google.com)                     # Fetch Google subdomains
 mcp(linter/*)                            # Run linter MCP tools
 
@@ -314,27 +319,28 @@ The following examples show rules for the Deny list, which defines actions that 
 command(rm -rf)                    # Block destructive deletions
 command(regex:curl .*)             # Block unvetted curl downloads
 command(sudo)                      # Block sudo privileges
-write_file(.git/)                  # Safeguard Git history
+read_file(/home/user/.aws)         # Block AWS credentials
 write_file(/home/user/.ssh)        # Safeguard SSH keys
 
 The following examples show rules for the Ask list, which defines actions that pause for manual confirmation:
 
 command(*)                         # Prompt all commands
-execute_url(aws.amazon.com)        # Prompt AWS console actuation
+execute_url(aws.amazon.com)        # Prompt before opening AWS pages
 mcp(sql/execute_mutation)          # Prompt modifying SQL queries
 Related resources
 Section titled “Related resources”
 
 Explore related documentation and guides:
 
+Verification and guardrails: Combine permission rules, sandboxing, unit tests, and live browser checks.
 Permissions command: Manage rules interactively in the TUI.
 Sandbox customization: Enforce OS-level container isolation boundaries.
 Plugins and skills: Create your own custom skills and slash commands.
 Settings, rendering, and keybindings: Customize keyboard hotkeys and buffers.
 Previous
-Managing conversations
+Build plugins
 Next
-Tab completion
+Terminal sandbox
 About Google
 Google Products
 Privacy

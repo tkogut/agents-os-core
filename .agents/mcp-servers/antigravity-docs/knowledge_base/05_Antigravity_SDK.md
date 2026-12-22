@@ -119,7 +119,7 @@ hooks.py: Lifecycle and error handling hooks.
 triggers.py: Background event triggers.
 persistence.py: Saving and restoring session state.
 Previous
-Build plugins
+Playable 3D browser world
 Next
 Local models
 About Google

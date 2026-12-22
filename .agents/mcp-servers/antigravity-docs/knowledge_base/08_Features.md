@@ -3,7 +3,6 @@ Source URL: https://antigravity.google/docs/features
 
 Feature overview2-0Antigravity AppFeaturesFeature overview Antigravity App FeaturesAntigravity AppAntigravity CLI
 Features
-Learn
 Overview
 Markdown
 AVAILABLE ON:
@@ -42,10 +41,17 @@ By default, agents ask before sensitive actions and limit their file access to y
 Antigravity App
 Antigravity CLI
 Antigravity App
-Interactive approvals: By default, agents request your explicit permission before running terminal commands outside the isolated Terminal sandbox. With the previous permission settings, agents ask before running any terminal command.
+Interactive approvals: By default, commands run inside the isolated Terminal sandbox without prompting, and agents request your explicit permission before running terminal commands outside it. Under the Auto preset, commands outside the sandbox are evaluated automatically so safe, reversible commands proceed while risky or irreversible actions ask for your approval. With the previous permission settings, agents ask before running any terminal command.
 Bounded access: By default, your agent can only read and write within the provided folders of a project. If you broaden your permission settings (for example, by choosing the Turbo preset), the agent has read and write access over your full machine.
 
 Learn more about permissions and the terminal sandbox.
+
+Orchestrator
+Section titled “Orchestrator”
+
+Select Orchestrator in the model selector (or with /model in the CLI) to get the quality of a larger planner model with faster turnaround and fewer tokens used. The planner explores the codebase, plans the work, and reviews progress, while a faster executor model (such as Gemini 4 Hydrogen) carries out the searches, edits, builds, and test runs, handing control back to the planner whenever the plan needs repair. On Google AI Ultra and Google AI Pro, you can customize your default Orchestrator Model and Executor Model in the Antigravity App under Settings > Models > Orchestrator Settings or pick a planner for a single conversation from the Orchestrator submenu, and step the Planner bar on the Orchestrator row in /model in the CLI; in Gemini Enterprise, Orchestrator only runs Gemini 4 Carbon paired with Gemini 4 Hydrogen (custom role selection isn’t available). Orchestrator is available on Google AI Ultra, Google AI Pro (paid plans, or trials with eligible premium devices), and Gemini Enterprise.
+
+Learn more about Orchestrator.
 
 Subagents
 Section titled “Subagents”
@@ -60,18 +66,31 @@ In the side panel’s Overview, open Subagents and select a subagent to follow i
 
 Learn more about subagents.
 
+Dynamic Workflows
+Section titled “Dynamic Workflows”
+
+Run /run-workflow <task> to have the agent write a short Python script that orchestrates many agents, such as one reviewer per changed file or a test-then-fix pipeline. You approve the script, follow its phases and agents live, and can save the script to run it again later.
+
+Learn more about Dynamic Workflows.
+
 Browser subagent
 Section titled “Browser subagent”
 
-The browser subagent drives Google Chrome to test and debug web pages:
+Let the browser subagent open pages, click through flows, inspect console and network errors, take screenshots, and verify visual fixes before completing a task:
 
-On-demand: Invoke the browser subagent through the /browser command.
-Chrome DevTools integration: Integrate natively with Chrome DevTools MCP.
-Video recording: Record browser sessions as WebM videos.
+Antigravity App
+Antigravity CLI
+Antigravity App
+Built-in browser automation (v2.30.0+, personal Google Accounts): Ask in plain language or run /browser to launch browser subagents directly inside the built-in browser—no Chrome install or setup required.
+Parallel tabs and live handoff: Run multiple browser subagents simultaneously in isolated tabs with an animated live cursor, zero focus theft, a one-click Stop takeover button, and pause-and-resume sign-in handoff.
+Chrome DevTools on business and enterprise accounts: Run /browser to drive your local Google Chrome (v144+) through Chrome DevTools MCP.
+
+Learn more about browser use.
+
 Slash commands
 Section titled “Slash commands”
 
-Type / in the App’s message box or the CLI’s prompt box to run commands such as /plan, /grill-me, /goal, /boost, /schedule, and /teamwork. Some commands are available on only one surface, and /boost and /teamwork require a paid plan.
+Type / in the App’s message box or the CLI’s prompt box to run commands such as /plan, /grill-me, /goal, /boost, /schedule, /swarm, and /teamwork. Some commands are available on only one surface, and /boost and /teamwork require a paid plan.
 
 Browse all slash commands.
 
@@ -96,10 +115,11 @@ Antigravity features built-in live voice transcription, allowing you to prompt a
 Antigravity App
 Antigravity CLI
 Antigravity App
-Start or stop: Click the microphone button next to the message box to start recording, and click it again to stop. You can also press CTRL+M to start recording, and press it again to stop.
+Start or stop: Click the microphone button next to the message box to start recording, and click it again to stop. You can also press CTRL + M to start recording, and press it again to stop.
 Live view: As you speak, your words are transcribed in real time directly into the message box.
 Conversational awareness: Antigravity gives the speech recognizer your recent conversation and the text around your cursor, so project-specific terms are more likely to come through correctly.
 Where it works: Use voice in the message box to start conversations and send prompt updates, and in artifact comments to leave precise, inline feedback on plans, code diffs, and deliverables.
+Talk with the agent: To have a spoken, two-way conversation with the agent instead of dictating, use voice mode.
 Remote Control
 Section titled “Remote Control”
 
@@ -119,6 +139,25 @@ In Settings, open Application and turn on Enable Remote Control. You can then en
 
 Learn more about Remote Control.
 
+Remote Agents
+Section titled “Remote Agents”
+
+Remote Agents run your agent sessions and tools in an isolated, Google-managed remote environment so tasks continue executing even when your local machine is asleep or offline:
+
+Remote workspaces and resources: Create remote projects connected to GitHub repositories, Google Drive files, and uploaded files.
+Access from anywhere: Start and monitor remote conversations from the Antigravity App, the Antigravity CLI, or any desktop or mobile browser at antigravity.google.com.
+Availability: Available to Google AI Pro and Google AI Ultra subscribers signed in with a personal Google Account.
+
+To start a remote conversation:
+
+Antigravity App
+Antigravity CLI
+Antigravity App
+
+In the left sidebar, click + next to Projects and select New Remote Project, or open antigravity.google.com in any browser.
+
+Learn more about Remote Agents.
+
 Skills, rules, and MCP servers
 Section titled “Skills, rules, and MCP servers”
 
@@ -127,6 +166,7 @@ Extend what the agent knows and can do. These customizations work in both the Ap
 Skills: Give the agent folders of instructions, each with a SKILL.md file, that it follows when working on specific tasks.
 Rules: Set persistent instructions, coding standards, and architectural constraints that apply to every conversation.
 MCP servers: Connect the agent to local developer tools, databases, and remote APIs through the Model Context Protocol.
+MCP Apps: Extend MCP tools with interactive HTML views in the Antigravity App while running the same tools as plain-text MCP tools in the Antigravity CLI.
 JSON hooks
 Section titled “JSON hooks”
 
@@ -152,17 +192,60 @@ Section titled “Antigravity App features”
 
 These features are specific to the Antigravity App.
 
+Knowledge Work and interface layouts
+Section titled “Knowledge Work and interface layouts”
+
+With a personal Google Account, switch between the Knowledge Work layout (focused on conversation, documents, artifacts, and folder outputs) and the Software Engineering layout (with Git worktrees, change review, terminals, and subagent cards) in Settings > General > Interface Layout (v2.30.0+). Both interface layouts share the same agent, models, permissions, skills, MCP servers, and plugins.
+
+Learn more about Knowledge Work and interface layouts.
+
 Conversations outside of projects
 Section titled “Conversations outside of projects”
 
 Start quick, one-off conversations outside of any project. These sessions run in a local scratch folder. They have their own settings and permissions in addition to inheriting from global permissions.
 
+Connect over SSH
+Section titled “Connect over SSH”
+
+Open a remote 64-bit Linux machine in a dedicated (SSH: <host>) window over OpenSSH (v2.33.0+):
+
+Automatic setup: Click Create New Project (+) next to Projects and select SSH Host…, or run Connect to SSH Host… from the command palette. Antigravity installs its remote server automatically using your ~/.ssh/config, keys, and ProxyJump hosts.
+Remote execution: Projects, Git worktrees, agents, terminals, the terminal sandbox, and ~/.gemini/ customizations run on the host.
+Persistent agents: Closing the window disconnects SSH while keeping running agents active until you reconnect or run Stop SSH Server….
+
+Learn more about connecting over SSH.
+
 Search and command palette
 Section titled “Search and command palette”
 
-Press CMD+K (macOS) or CTRL+K (Windows and Linux) to search past conversations by title, project, and full text, including your prompts and the agent’s responses. The same command palette also finds files in your project, runs app commands, and starts a conversation in another project.
+Press CMD + K (macOS) or CTRL + K (Windows and Linux) to search past conversations by title, project, and full text, including your prompts and the agent’s responses. The same command palette also finds files in your project, runs app commands, and starts a conversation in another project.
 
 Learn more about search and the command palette.
+
+Side panel and Overview panel
+Section titled “Side panel and Overview panel”
+
+Open artifacts, files, diffs, terminals, subagent conversations, and web pages as tabs in the side panel, next to your conversation. The Overview panel at the top right of each conversation lists the changes, artifacts, subagents, and links that the conversation produced, so you can open any of them in one click. To work in two conversations at once, split the window.
+
+Learn more about the side panel and the Overview panel.
+
+MCP Apps
+Section titled “MCP Apps”
+
+Plugins and MCP servers can attach interactive HTML views to MCP tools using the open MCP Apps extension (SEP-1865). Views render inline in chat, in the side panel beside your conversation, full-page from the left sidebar, or as custom file viewers and editors for specific file extensions, while running inside an isolated iframe with a strict Content Security Policy.
+
+Learn more about MCP Apps.
+
+Voice mode
+Section titled “Voice mode”
+
+Talk with the agent out loud, and hear it answer in real time. With voice mode in Antigravity, enabled by Gemini Live, click Start Voice mode in an empty message box to start a spoken conversation in which you can do the following:
+
+Give and steer tasks: Ask for work, add details or corrections while the agent works, or tell it to stop.
+Answer by voice: Allow or deny permission prompts and answer the agent’s questions without clicking. Destructive actions still need a click on screen.
+Hear progress when you want it: The agent works quietly by default. Ask it to keep you posted, and how often.
+
+Learn more about voice mode.
 
 Automations
 Section titled “Automations”
@@ -181,14 +264,14 @@ Section titled “Built-in browser”
 
 Use the built-in browser to check your running app or read documentation in the side panel, next to your conversation, and to point the agent to exactly what you see on a page.
 
-Open a page: Click a web link in an agent response. To open a new browser tab, press CMD+T (macOS) or CTRL+T (Windows and Linux), or click + in the side panel, and then choose Browser. To open a link in your default browser instead, hold CMD (macOS) or CTRL (Windows and Linux) while you click it.
+Open a page: Click a web link in an agent response to open it in the built-in browser (v2.30.0+: hold CMD on macOS or CTRL on Windows and Linux—or middle-click—to open in a background tab, CMD + SHIFT or CTRL + SHIFT for a new foreground tab, or SHIFT to open in your default external browser). To open a blank browser tab, press CMD + T (macOS) or CTRL + T (Windows and Linux), or click + in the side panel, and then choose Browser.
 Go to a URL or search: Type in the address bar. For local servers that don’t use HTTPS, include http://, for example http://localhost:3000.
-Navigate: Use Back, Forward, and Reload in the toolbar, or click Open in external browser to open the current page in your default browser. Right-click a link to open it in a new tab or in your external browser.
-Keep sign-ins separate: The built-in browser keeps its own cookies and sign-ins, separate from your Chrome profile.
+Navigate and capture: Use Back, Forward, Reload, Downloads, Add screenshot to conversation, or Open in external browser in the toolbar. Click the connection security icon in the address bar to check certificate details or delete cookies and site data for that site (v2.30.0+).
+Keep sign-ins separate: The built-in browser keeps its own cookies and sign-ins per Antigravity account, separate from your Chrome profile. Configure link behavior, download folder, browsing history, and actuation rules in Settings > Browser (v2.30.0+).
 
-To point the agent to part of a page, select text and click Comment (C) to leave feedback, or Quote (CMD+L on macOS, CTRL+L on Windows and Linux) to add the text to your message. The agent receives the page URL and the selected text with your next message.
+To point the agent to part of a page (v2.30.0+), select text and right-click to choose Comment (or press C) to leave anchored feedback, or Quote (or press CMD + L on macOS, CTRL + L on Windows and Linux) to insert the selected passage and page URL into your message box.
 
-To have the agent browse and test pages for you, use the /browser command, which runs the browser subagent in Google Chrome.
+On personal Google Accounts (v2.30.0+), the agent can also drive the built-in browser directly across single or parallel tabs—ask in plain language or run /browser. On business and enterprise accounts, /browser connects to Google Chrome. Learn more about browser use.
 
 PDF viewer
 Section titled “PDF viewer”
@@ -196,11 +279,18 @@ Section titled “PDF viewer”
 PDF files open in the side panel, so you can read a spec or paper next to your conversation and point the agent to specific passages. To open a PDF from your project, click it in an agent response, or click + in the side panel, choose Open File, and search for the PDF. Links to PDFs on the web open in the built-in browser.
 
 Navigate: Use the toolbar at the bottom of the PDF to show page thumbnails, change pages, zoom, and fit the page or the width. To search the PDF, download it, or copy its path, use the More actions menu at the top.
-Comment or quote: Select text and click Comment (C) or Quote (CMD+L on macOS, CTRL+L on Windows and Linux), the same as on a web page.
+Comment or quote: Select text and click Comment (C) or Quote (CMD + L on macOS, CTRL + L on Windows and Linux), the same as on a web page.
+Jupyter notebooks
+Section titled “Jupyter notebooks”
+
+Open .ipynb files in the side panel to view rendered Markdown cells, syntax-highlighted code cells with execution counts, and inline text, image, and error outputs. Use the Preview / Raw toggle in the header to inspect the underlying JSON, or add inline comments on cells to send feedback to the agent.
+
+Learn more about Jupyter notebooks.
+
 Integrated terminal
 Section titled “Integrated terminal”
 
-Open a terminal in the side panel: click + and choose Terminal. To show or hide the terminal at any time, press CMD+J (macOS) or CTRL+J (Windows and Linux).
+Open a terminal in the side panel: click + and choose Terminal. To show or hide the terminal at any time, press CMD + J (macOS) or CTRL + J (Windows and Linux).
 
 Version control system (VCS) panel
 Section titled “Version control system (VCS) panel”
@@ -268,7 +358,7 @@ Learn more about CLI settings.
 Previous
 FAQ
 Next
-Mentions and quoting
+Projects
 About Google
 Google Products
 Privacy
