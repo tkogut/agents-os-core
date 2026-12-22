@@ -7,6 +7,12 @@ Dokumentującą:
 - Pełną integrację z bazą 1400+ skilli z repozytorium sickn33.
 - Integrację 41 skilli Open-Mercato SDLC & Product Discovery oraz architektury Cezar Runtime.
 
+## [Unreleased]
+
+### 🔒 Skaner publikacji wiedzy: placeholdery i odświeżanie kopii
+- 🛡️ **`scripts/publish_knowledge_to_vault.py`** (i lustro `vault/scripts/`): reguła `SECRET_CREDENTIAL` nie blokuje już wartości będących wyłącznie placeholderem: `<słowo>` (litery, `_`, spacja, `-`) albo `$ZMIENNA` / `${ZMIENNA}` (tylko wielkie litery), po odcięciu z końca wartości znaków `.,;:'"` i backticka (np. `` `X-API-Key: <token>`. ``). Losowy ciąg, `eyJ...` i długi ciąg `[A-Za-z0-9_-]` nadal blokują, a placeholder obok prawdziwej wartości nie ukrywa jej. Test `test_secret_credential_placeholders_pass_and_real_key_shapes_stay_blocked` (czerwony na starym skanerze). Przyczyna: notatki o API z opisem nagłówka `X-API-Key: <token>` były fałszywie blokowane.
+- 🔧 **`os-upgrade-project`**: pętla odświeżania kopii (`cmp -s`, krok 3/7) obejmuje teraz także `publish_knowledge_to_vault.py` obok dwóch strażników. Dotąd `cp -rn` zostawiał w projekcie starą kopię skanera (nadpisywał tylko strażników), więc kopie się rozjeżdżały.
+
 ## [7.1.1-swarm] - 2026-12-14
 
 ### 🎙️ Środowisko CLI & Voice (`agy` + Claude CLI, PR #63)

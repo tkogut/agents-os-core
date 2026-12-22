@@ -176,11 +176,12 @@ if [ -d "$SCRIPT_DIR/scripts" ]; then
 elif [ -d "$VAULT_DIR/scripts" ]; then
     cp -rn "$VAULT_DIR/scripts/." "$TARGET_DIR/scripts/" 2>/dev/null || true
 fi
-# Strażnicy to infrastruktura bezpieczeństwa: `cp -n` powyżej nie aktualizuje istniejących kopii,
-# więc stara wersja zostawałaby w projekcie. Odśwież je jawnie, jeśli różnią się od źródła.
+# Strażnicy i skaner publikacji wiedzy (publish_knowledge_to_vault.py: reguły wycieków sekretów i PII) to infrastruktura
+# bezpieczeństwa: `cp -n` powyżej nie aktualizuje istniejących kopii, więc stara wersja zostawałaby w projekcie.
+# Odśwież je jawnie, jeśli różnią się od źródła.
 GUARD_SRC_DIR="$SCRIPT_DIR/scripts"
 [ -d "$GUARD_SRC_DIR" ] || GUARD_SRC_DIR="$VAULT_DIR/scripts"
-for guard_name in guard_confidential_gemini.py guard_coordinator_pretool.py; do
+for guard_name in guard_confidential_gemini.py guard_coordinator_pretool.py publish_knowledge_to_vault.py; do
     if [ -f "$GUARD_SRC_DIR/$guard_name" ] && ! cmp -s "$GUARD_SRC_DIR/$guard_name" "$TARGET_DIR/scripts/$guard_name"; then
         cp -p "$GUARD_SRC_DIR/$guard_name" "$TARGET_DIR/scripts/$guard_name" 2>/dev/null \
             && echo -e "${GREEN}   ✓ Odświeżono scripts/$guard_name do wersji źródłowej.${NC}"
