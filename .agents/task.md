@@ -14,3 +14,7 @@ Worktree: `tmp/worktrees/fix/hook-branch-protection`
 - [x] **H2: E2E Test Suite & Handshake Verification**
   - **Description**: Uruchomienie `execution/test_bootstrap.sh`, wygenerowanie i walidacja Builder Handshake.
   - **Status**: COMPLETE
+
+- [ ] **T1: Test `os-upgrade-project` na katalogu tymczasowym** (dopisane 2026-12-22)
+  - **Description**: Skrypt nie ma testu. Najpierw PRZECZYTAĆ go pod kątem skutków ubocznych (zapisy poza katalogiem docelowym: `~/.antigravity`, `$HOME`, `hooks.json`, `git config`, instalacja hooków, `sudo`, sieć), potem napisać test na katalogu tymczasowym jako celu. Scenariusz obowiązkowy: rozjechana kopia `scripts/publish_knowledge_to_vault.py` w projekcie zostaje nadpisana wersją źródłową (pętla odświeżania, krok 3/7, commit z 2026-12-22). Dodatkowo: strażnicy odświeżani, `cp -rn` nie nadpisuje innych plików. Nie uruchamiać skryptu na prawdziwym projekcie.
+  - **Status**: TODO
