@@ -84,7 +84,7 @@ if [ ! -d "$TARGET_DIR" ]; then
     exit 1
 fi
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR="$(dirname "$(realpath "${BASH_SOURCE[0]}")")"
 
 # Wykrywanie szablonu Vault: preferuj lokalny katalog vault repozytorium jeśli istnieje
 if [ -d "$SCRIPT_DIR/vault" ]; then
@@ -181,7 +181,7 @@ fi
 # Odśwież je jawnie, jeśli różnią się od źródła.
 GUARD_SRC_DIR="$SCRIPT_DIR/scripts"
 [ -d "$GUARD_SRC_DIR" ] || GUARD_SRC_DIR="$VAULT_DIR/scripts"
-for guard_name in guard_confidential_gemini.py guard_coordinator_pretool.py publish_knowledge_to_vault.py; do
+for guard_name in guard_confidential_gemini.py guard_coordinator_pretool.py publish_knowledge_to_vault.py install-git-hooks.sh; do
     if [ -f "$GUARD_SRC_DIR/$guard_name" ] && ! cmp -s "$GUARD_SRC_DIR/$guard_name" "$TARGET_DIR/scripts/$guard_name"; then
         cp -p "$GUARD_SRC_DIR/$guard_name" "$TARGET_DIR/scripts/$guard_name" 2>/dev/null \
             && echo -e "${GREEN}   ✓ Odświeżono scripts/$guard_name do wersji źródłowej.${NC}"
@@ -190,9 +190,9 @@ done
 chmod +x "$TARGET_DIR/scripts/"*.sh "$TARGET_DIR/scripts/"*.py 2>/dev/null || true
 
 
-# Instalacja Git Pre-Commit Hook jeśli repozytorium git istnieje
-if [ -f "$TARGET_DIR/scripts/install-git-hooks.sh" ]; then
-    bash "$TARGET_DIR/scripts/install-git-hooks.sh" 2>/dev/null || true
+# Instalacja Git Pre-Commit Hook wyłącznie jeśli TARGET_DIR sam jest repozytorium git (.git katalog)
+if [ -d "$TARGET_DIR/.git" ] && [ -f "$TARGET_DIR/scripts/install-git-hooks.sh" ]; then
+    (cd "$TARGET_DIR" && bash "$TARGET_DIR/scripts/install-git-hooks.sh" "$TARGET_DIR") || true
 fi
 
 HOOKS_CONTENT='{
@@ -260,6 +260,7 @@ mkdir -p "$TARGET_DIR/.antigravity" "$TARGET_DIR/.gemini" "$TARGET_DIR/.agents"
 # hooks.json jest SCALANY (nie nadpisywany): brakujące wpisy zarządzane są dodawane, własne wpisy projektu
 # i różniące się wpisy zarządzane zostają (podmiana tylko z --refresh-hooks, po kopii *.bak).
 MERGE_HOOKS="$SCRIPT_DIR/scripts/merge_hooks_json.py"
+[ -f "$MERGE_HOOKS" ] || MERGE_HOOKS="$VAULT_DIR/scripts/merge_hooks_json.py"
 MERGE_ARGS=(--template-stdin)
 [ "$REFRESH_HOOKS" = "true" ] && MERGE_ARGS+=(--refresh)
 if [ -f "$MERGE_HOOKS" ]; then
