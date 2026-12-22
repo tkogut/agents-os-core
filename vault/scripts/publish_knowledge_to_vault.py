@@ -89,6 +89,14 @@ SECRET_PATTERNS = [
     ("PII_EXTERNAL_EMAIL", re.compile(r'\b[A-Za-z0-9._%+-]+@(?!(?:[a-zA-Z0-9-]+\.)*miw\.group\b|(?:[a-zA-Z0-9-]+\.)*miw-group\.com\b)[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b', re.IGNORECASE)),
 ]
 
+# A value that is only a placeholder is not a credential: "<word>" or an upper case shell variable ($NAME or ${NAME}),
+# after the punctuation and quotes glued to its end in prose (`<token>`. -> <token>) are cut off. Anything else, a random
+# string included, stays blocked.
+PLACEHOLDER_VALUE = re.compile(r'<[A-Za-z_ -]+>|\$[A-Z_][A-Z0-9_]*|\$\{[A-Z_][A-Z0-9_]*\}')
+
+def is_placeholder_value(value: str) -> bool:
+    return PLACEHOLDER_VALUE.fullmatch(value.rstrip(".,;:'\"`")) is not None
+
 def scan_content_for_secrets(content: str) -> list:
     """
     Scans text for secrets and PII.
@@ -96,7 +104,10 @@ def scan_content_for_secrets(content: str) -> list:
     """
     findings = set()
     for name, pattern in SECRET_PATTERNS:
-        if pattern.search(content):
+        if name == "SECRET_CREDENTIAL":
+            if any(not is_placeholder_value(m.group(2)) for m in pattern.finditer(content)):
+                findings.add(name)
+        elif pattern.search(content):
             findings.add(name)
 
     # Check for PESEL candidates

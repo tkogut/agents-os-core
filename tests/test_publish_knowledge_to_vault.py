@@ -245,5 +245,26 @@ class TestPublishKnowledgeToVault(unittest.TestCase):
             content = fp.read()
         self.assertIn("status: processed", content)
 
+    def test_secret_credential_placeholders_pass_and_real_key_shapes_stay_blocked(self):
+        scan = publish_knowledge_to_vault.scan_content_for_secrets
+        placeholders = [
+            "Naglowek `X-API-Key: <token>`.", "api-key: <token>", "token: <token>`.", "api_key=$TOKEN", "secret: ${TOKEN}",
+            "password: $DB_PASSWORD", "token = <your token>",
+        ]
+        for text in placeholders:
+            self.assertNotIn("SECRET_CREDENTIAL", scan(text), text)
+        # shapes of real keys, built here from parts (clearly fake values)
+        real = [
+            "api-key: " + "q8Zr2LmN5x" + "Vt9KpW4yB7",
+            "API_KEY=" + "f3a9c1d27b8e" + "4a60b5d1e9c3a7f20b46",
+            "token: " + "eyJhbGciOi" + "JIUzI1NiJ9",
+            "password: " + "Xk29-ab_Qr" + "7zT1mW",
+            "password: $" + "ecretPass1",  # a lower case "variable" is not a placeholder
+        ]
+        for text in real:
+            self.assertIn("SECRET_CREDENTIAL", scan(text), text.split(":")[0])
+        # one placeholder next to one real value: the file is still blocked
+        self.assertIn("SECRET_CREDENTIAL", scan("token: <token>\n" + real[0]))
+
 if __name__ == "__main__":
     unittest.main()
