@@ -116,7 +116,7 @@ os-upgrade-project [target-directory] [--update-skills] [--refresh-hooks]
 1. **`.gitattributes`**: Wstrzykuje reguły `merge=union` wyłącznie dla `MEMORY.md` i `.agents/MEMORY.md` (usuwa błędne `merge=union` z plików checklistowych `task.md`).
 2. **Konfiguracja Git**: Ustawia lokalnie `pull.rebase=true`, `merge.conflictstyle=diff3` oraz `core.symlinks=true`.
 3. **Hooki Cyklu Życia i Strażnicy**: Scala pliki `hooks.json` w `.antigravity/`, `.gemini/` i `.agents/` (przez `scripts/merge_hooks_json.py`), odświeża strażników w `scripts/` i konfiguruje natywne hooki Claude Code w `.claude/settings.json`.
-4. **Symlinki Claude Code**: Tworzy dowiązania `ln -sfn` ze wszystkich `.agents/skills/*` do `.claude/skills/` (101+ skilli, w tym 74 skilli Open-Mercato).
+4. **Symlinki Claude Code**: Tworzy dowiązania `ln -sfn` ze wszystkich `.agents/skills/*` do `.claude/skills/` (104+ skilli, w tym 77 skilli Open-Mercato).
 5. **Silnik Pamięci**: Inicjalizuje `.agents/MEMORY.md` (v0.42.1) oraz `.agents/task.md` jeśli nie istnieją.
 6. **Synchronizacja Skilli**: Kopiuje brakujące (lub aktualizuje wszystkie przy `--update-skills`) skille z szablonu Vault.
 7. **Manifesty i Środowisko CLI & Voice**: Propaguje sekcję `Środowisko CLI & Voice` do `AGENTS.md` (i migruje stare placeholdery `TODO(claude-cli)`), a gdy `agy` lub `claude` są obecne w `PATH`, konfiguruje `Ctrl+Space` w `~/.gemini/antigravity-cli/keybindings.json` oraz weryfikuje środowisko audio WSL (`pulseaudio-utils sox libsox-fmt-pulse`, `/mnt/wslg/PulseServer`) bez modyfikacji `settings.json`.
