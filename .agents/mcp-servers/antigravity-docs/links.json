@@ -1,30 +1,22 @@
 [
     {
-        "title": "Getting Started",
+        "title": "Getting startedInstall and launch your first agent\u2192",
         "url": "https://antigravity.google/docs/getting-started"
     },
     {
-        "title": "Remote Control",
+        "title": "Remote AgentsTry itRun agents in the cloud on any device\u2192",
+        "url": "https://antigravity.google/docs/remote-agents"
+    },
+    {
+        "title": "Remote ControlSteer your local App and CLI from mobile or web\u2192",
         "url": "https://antigravity.google/docs/remote-control"
     },
     {
-        "title": "Agent Skills & Rules",
-        "url": "https://antigravity.google/docs/skills"
+        "title": "Plans and pricingTiers, AI credit pools, and rate limits\u2192",
+        "url": "https://antigravity.google/docs/plans"
     },
     {
-        "title": "Subagents & Teamwork",
-        "url": "https://antigravity.google/docs/subagents"
-    },
-    {
-        "title": "Antigravity SDK",
-        "url": "https://antigravity.google/docs/sdk/overview"
-    },
-    {
-        "title": "Permissions & Sandbox",
-        "url": "https://antigravity.google/docs/permissions"
-    },
-    {
-        "title": "Get Started",
+        "title": "Get started",
         "url": "https://antigravity.google/docs/overview"
     },
     {
@@ -38,6 +30,14 @@
     {
         "title": "Learn",
         "url": "https://antigravity.google/docs/learn"
+    },
+    {
+        "title": "SDK",
+        "url": "https://antigravity.google/docs/sdk/overview"
+    },
+    {
+        "title": "Business",
+        "url": "https://antigravity.google/docs/business"
     },
     {
         "title": "Changelog",
@@ -56,43 +56,39 @@
         "url": "https://antigravity.google/docs/build-with-google"
     },
     {
+        "title": "Command cheat sheet",
+        "url": "https://antigravity.google/docs/cheatsheet"
+    },
+    {
+        "title": "Pay as you go (Gemini API)",
+        "url": "https://antigravity.google/docs/gemini-api"
+    },
+    {
+        "title": "FAQ",
+        "url": "https://antigravity.google/docs/faq"
+    },
+    {
+        "title": "App troubleshooting",
+        "url": "https://antigravity.google/docs/troubleshooting"
+    },
+    {
+        "title": "Overview",
+        "url": "https://antigravity.google/docs/mobile/overview"
+    },
+    {
+        "title": "Get started",
+        "url": "https://antigravity.google/docs/mobile/getting-started"
+    },
+    {
         "title": "Overview",
         "url": "https://antigravity.google/docs/ide/extensions"
     },
     {
-        "title": "Visual Studio Code",
-        "url": "https://antigravity.google/docs/ide/extensions/vscode"
-    },
-    {
-        "title": "Visual Studio",
-        "url": "https://antigravity.google/docs/ide/extensions/visual-studio"
-    },
-    {
-        "title": "Eclipse",
-        "url": "https://antigravity.google/docs/ide/extensions/eclipse"
-    },
-    {
-        "title": "JetBrains IDEs",
-        "url": "https://antigravity.google/docs/ide/extensions/jetbrains"
-    },
-    {
-        "title": "Android Studio",
-        "url": "https://antigravity.google/docs/ide/extensions/android-studio"
-    },
-    {
-        "title": "Zed",
-        "url": "https://antigravity.google/docs/ide/extensions/zed"
-    },
-    {
-        "title": "Xcode",
-        "url": "https://antigravity.google/docs/ide/extensions/xcode"
-    },
-    {
-        "title": "Other editors (ACP)",
+        "title": "Agent Client Protocol (ACP)",
         "url": "https://antigravity.google/docs/ide/extensions/acp"
     },
     {
-        "title": "Settings and tips",
+        "title": "Setup and quick tips",
         "url": "https://antigravity.google/docs/cli/using"
     },
     {
@@ -120,6 +116,10 @@
         "url": "https://antigravity.google/docs/cli/gcli-migration"
     },
     {
+        "title": "Jules",
+        "url": "https://antigravity.google/docs/migration/jules"
+    },
+    {
         "title": "Firebase Studio",
         "url": "https://antigravity.google/docs/firebase-studio-migration"
     },
@@ -128,32 +128,12 @@
         "url": "https://antigravity.google/docs/migration/workflows-to-skills"
     },
     {
-        "title": "Plans",
-        "url": "https://antigravity.google/docs/plans"
-    },
-    {
-        "title": "Enterprise",
-        "url": "https://antigravity.google/docs/enterprise"
-    },
-    {
-        "title": "Google Workspace accounts",
-        "url": "https://antigravity.google/docs/workspace"
-    },
-    {
-        "title": "Pay As You Go",
-        "url": "https://antigravity.google/docs/pay-as-you-go"
-    },
-    {
-        "title": "CLI AI credits",
-        "url": "https://antigravity.google/docs/cli/credits"
-    },
-    {
-        "title": "FAQ",
-        "url": "https://antigravity.google/docs/faq"
-    },
-    {
         "title": "Projects",
         "url": "https://antigravity.google/docs/projects"
+    },
+    {
+        "title": "Fork conversations",
+        "url": "https://antigravity.google/docs/fork"
     },
     {
         "title": "Mentions and quoting",
@@ -164,96 +144,88 @@
         "url": "https://antigravity.google/docs/voice-mode"
     },
     {
-        "title": "Search and command palette",
-        "url": "https://antigravity.google/docs/search"
-    },
-    {
-        "title": "Side panel and Overview panel",
-        "url": "https://antigravity.google/docs/side-panel"
-    },
-    {
         "title": "Jupyter notebooks",
         "url": "https://antigravity.google/docs/jupyter-notebooks"
     },
     {
-        "title": "Browser use",
+        "title": "App panels and split view",
+        "url": "https://antigravity.google/docs/side-panel"
+    },
+    {
+        "title": "Search and command palette",
+        "url": "https://antigravity.google/docs/search"
+    },
+    {
+        "title": "Browser",
         "url": "https://antigravity.google/docs/browser"
-    },
-    {
-        "title": "Allowlist and denylist",
-        "url": "https://antigravity.google/docs/ide/allowlist-denylist"
-    },
-    {
-        "title": "IDE browser overview",
-        "url": "https://antigravity.google/docs/ide/browser"
-    },
-    {
-        "title": "Browser recordings",
-        "url": "https://antigravity.google/docs/ide/browser-recordings"
-    },
-    {
-        "title": "Chrome profile",
-        "url": "https://antigravity.google/docs/ide/separate-chrome-profile"
     },
     {
         "title": "Connect over SSH",
         "url": "https://antigravity.google/docs/ssh"
     },
     {
-        "title": "Remote Agents",
-        "url": "https://antigravity.google/docs/remote-agents"
+        "title": "Skills",
+        "url": "https://antigravity.google/docs/skills"
     },
     {
-        "title": "Customization discovery",
-        "url": "https://antigravity.google/docs/customization-discovery"
-    },
-    {
-        "title": "Lifecycle hooks",
-        "url": "https://antigravity.google/docs/hooks"
-    },
-    {
-        "title": "Marketplace",
-        "url": "https://antigravity.google/docs/marketplace"
-    },
-    {
-        "title": "MCP",
-        "url": "https://antigravity.google/docs/mcp"
-    },
-    {
-        "title": "MCP Apps",
-        "url": "https://antigravity.google/docs/mcp-apps"
-    },
-    {
-        "title": "Plugins",
-        "url": "https://antigravity.google/docs/plugins"
+        "title": "Subagents",
+        "url": "https://antigravity.google/docs/subagents"
     },
     {
         "title": "Rules",
         "url": "https://antigravity.google/docs/rules"
     },
     {
+        "title": "Lifecycle hooks",
+        "url": "https://antigravity.google/docs/hooks"
+    },
+    {
         "title": "Sidecars",
         "url": "https://antigravity.google/docs/sidecars"
+    },
+    {
+        "title": "MCP servers",
+        "url": "https://antigravity.google/docs/mcp"
+    },
+    {
+        "title": "MCP Apps (interactive UI)",
+        "url": "https://antigravity.google/docs/mcp-apps"
+    },
+    {
+        "title": "Marketplace",
+        "url": "https://antigravity.google/docs/marketplace"
+    },
+    {
+        "title": "Plugins",
+        "url": "https://antigravity.google/docs/plugins"
+    },
+    {
+        "title": "Config paths and precedence",
+        "url": "https://antigravity.google/docs/customization-discovery"
     },
     {
         "title": "Build plugins",
         "url": "https://antigravity.google/docs/build-plugins"
     },
     {
+        "title": "Build MCP servers",
+        "url": "https://antigravity.google/docs/build-mcp-servers"
+    },
+    {
+        "title": "Permissions",
+        "url": "https://antigravity.google/docs/permissions"
+    },
+    {
         "title": "Terminal sandbox",
         "url": "https://antigravity.google/docs/sandbox"
     },
     {
-        "title": "Overview",
+        "title": "Workspace trust",
+        "url": "https://antigravity.google/docs/workspace-trust"
+    },
+    {
+        "title": "Settings",
         "url": "https://antigravity.google/docs/settings"
-    },
-    {
-        "title": "Agent settings",
-        "url": "https://antigravity.google/docs/agent-settings"
-    },
-    {
-        "title": "Artifact review",
-        "url": "https://antigravity.google/docs/artifact-review"
     },
     {
         "title": "Review changes",
@@ -276,6 +248,30 @@
         "url": "https://antigravity.google/docs/screenshots"
     },
     {
+        "title": "Deploy and host apps",
+        "url": "https://antigravity.google/docs/apps"
+    },
+    {
+        "title": "Antigravity Mobile workflows",
+        "url": "https://antigravity.google/docs/mobile/workflows"
+    },
+    {
+        "title": "Browser web UI (--hub)",
+        "url": "https://antigravity.google/docs/cli/hub"
+    },
+    {
+        "title": "Headless mode",
+        "url": "https://antigravity.google/docs/cli/headless"
+    },
+    {
+        "title": "Execution modes",
+        "url": "https://antigravity.google/docs/cli/modes"
+    },
+    {
+        "title": "Agent View",
+        "url": "https://antigravity.google/docs/cli/agent-view"
+    },
+    {
         "title": "Best practices",
         "url": "https://antigravity.google/docs/cli/best-practices"
     },
@@ -288,40 +284,16 @@
         "url": "https://antigravity.google/docs/cli/conversations"
     },
     {
-        "title": "Execution modes",
-        "url": "https://antigravity.google/docs/cli/modes"
-    },
-    {
-        "title": "Reviewing artifacts",
-        "url": "https://antigravity.google/docs/cli/artifacts"
-    },
-    {
-        "title": "Headless mode",
-        "url": "https://antigravity.google/docs/cli/headless"
-    },
-    {
-        "title": "Agent Client Protocol (ACP)",
-        "url": "https://antigravity.google/docs/cli/acp"
-    },
-    {
         "title": "Status line customization",
         "url": "https://antigravity.google/docs/cli/statusline"
-    },
-    {
-        "title": "Terminal title customization",
-        "url": "https://antigravity.google/docs/cli/title"
     },
     {
         "title": "Vim editor mode",
         "url": "https://antigravity.google/docs/cli/vim-editor-mode"
     },
     {
-        "title": "Agent side panel",
+        "title": "Editor agent side panel",
         "url": "https://antigravity.google/docs/ide/agent-side-panel"
-    },
-    {
-        "title": "Agent overview",
-        "url": "https://antigravity.google/docs/agent"
     },
     {
         "title": "Review changes in the editor",
@@ -332,11 +304,7 @@
         "url": "https://antigravity.google/docs/ide/tab"
     },
     {
-        "title": "Task groups",
-        "url": "https://antigravity.google/docs/tools"
-    },
-    {
-        "title": "IDE workflows",
+        "title": "Legacy IDE workflows",
         "url": "https://antigravity.google/docs/ide/workflows"
     },
     {
@@ -356,16 +324,16 @@
         "url": "https://antigravity.google/docs/commands/goal"
     },
     {
-        "title": "Deep reasoning/boost",
-        "url": "https://antigravity.google/docs/boost"
-    },
-    {
         "title": "Swarms/swarm",
         "url": "https://antigravity.google/docs/swarm"
     },
     {
-        "title": "Agent teams/teamwork",
-        "url": "https://antigravity.google/docs/teamwork"
+        "title": "Automations/automation",
+        "url": "https://antigravity.google/docs/commands/automation"
+    },
+    {
+        "title": "Custom themes/theme",
+        "url": "https://antigravity.google/docs/themes"
     },
     {
         "title": "Dynamic workflows/run-workflow",
@@ -378,6 +346,10 @@
     {
         "title": "/antigravity-guide",
         "url": "https://antigravity.google/docs/commands/antigravity-guide"
+    },
+    {
+        "title": "/boost",
+        "url": "https://antigravity.google/docs/boost"
     },
     {
         "title": "/browser",
@@ -400,8 +372,8 @@
         "url": "https://antigravity.google/docs/commands/schedule"
     },
     {
-        "title": "/automation",
-        "url": "https://antigravity.google/docs/commands/automation"
+        "title": "/teamwork",
+        "url": "https://antigravity.google/docs/teamwork"
     },
     {
         "title": "/generative_ui",
@@ -418,10 +390,6 @@
     {
         "title": "/changelog",
         "url": "https://antigravity.google/docs/cli/commands/changelog"
-    },
-    {
-        "title": "/codesearch",
-        "url": "https://antigravity.google/docs/cli/commands/codesearch"
     },
     {
         "title": "/context",
@@ -480,16 +448,84 @@
         "url": "https://antigravity.google/docs/learn/verification-and-guardrails"
     },
     {
+        "title": "Choose a surface",
+        "url": "https://antigravity.google/docs/learn/choosing-a-surface"
+    },
+    {
+        "title": "Choose how to extend",
+        "url": "https://antigravity.google/docs/learn/extending-antigravity"
+    },
+    {
+        "title": "Choose an agent pattern",
+        "url": "https://antigravity.google/docs/learn/choosing-an-agent-pattern"
+    },
+    {
+        "title": "Choose a remote workflow",
+        "url": "https://antigravity.google/docs/learn/working-remotely"
+    },
+    {
+        "title": "Choose permissions and automation",
+        "url": "https://antigravity.google/docs/learn/permissions-and-unattended-runs"
+    },
+    {
         "title": "Playable 3D browser world",
         "url": "https://antigravity.google/docs/learn/build-3d-browser-world"
+    },
+    {
+        "title": "Live bouncing-ball odds game",
+        "url": "https://antigravity.google/docs/learn/build-live-bouncing-ball-odds-game"
+    },
+    {
+        "title": "3D pop-out poster studio",
+        "url": "https://antigravity.google/docs/learn/build-3d-pop-out-poster-studio"
+    },
+    {
+        "title": "Cozy main street",
+        "url": "https://antigravity.google/docs/learn/build-cozy-main-street"
+    },
+    {
+        "title": "Getting started with Knowledge Work",
+        "url": "https://antigravity.google/docs/learn/knowledge-work"
+    },
+    {
+        "title": "Draft a launch brief from messy files",
+        "url": "https://antigravity.google/docs/learn/draft-a-launch-brief"
+    },
+    {
+        "title": "Interactive quarterly review hub",
+        "url": "https://antigravity.google/docs/learn/build-interactive-quarterly-review"
+    },
+    {
+        "title": "Quickstart",
+        "url": "https://antigravity.google/docs/sdk/quickstart"
+    },
+    {
+        "title": "Authentication",
+        "url": "https://antigravity.google/docs/sdk/authentication"
+    },
+    {
+        "title": "Models and configuration",
+        "url": "https://antigravity.google/docs/sdk/models"
     },
     {
         "title": "Local models",
         "url": "https://antigravity.google/docs/sdk/local-models"
     },
     {
-        "title": "Personas",
+        "title": "Personas and instructions",
         "url": "https://antigravity.google/docs/sdk/personas"
+    },
+    {
+        "title": "Streaming and multimodal",
+        "url": "https://antigravity.google/docs/sdk/streaming"
+    },
+    {
+        "title": "Structured output",
+        "url": "https://antigravity.google/docs/sdk/structured-output"
+    },
+    {
+        "title": "Sessions and context",
+        "url": "https://antigravity.google/docs/sdk/sessions"
     },
     {
         "title": "Tools and skills",
@@ -500,27 +536,123 @@
         "url": "https://antigravity.google/docs/sdk/mcp"
     },
     {
-        "title": "Policies",
-        "url": "https://antigravity.google/docs/sdk/policies"
-    },
-    {
         "title": "Subagents",
         "url": "https://antigravity.google/docs/sdk/subagents"
     },
     {
-        "title": "Structured output",
-        "url": "https://antigravity.google/docs/sdk/structured-output"
+        "title": "Workflows",
+        "url": "https://antigravity.google/docs/sdk/workflows"
     },
     {
-        "title": "Lifecycle and hooks",
+        "title": "Lifecycle hooks and triggers",
         "url": "https://antigravity.google/docs/sdk/lifecycle"
+    },
+    {
+        "title": "Policies and sandboxing",
+        "url": "https://antigravity.google/docs/sdk/policies"
+    },
+    {
+        "title": "Observability, evals, and errors",
+        "url": "https://antigravity.google/docs/sdk/observability"
+    },
+    {
+        "title": "API reference",
+        "url": "https://antigravity.google/docs/sdk/reference"
+    },
+    {
+        "title": "Examples",
+        "url": "https://antigravity.google/docs/sdk/examples"
+    },
+    {
+        "title": "Gemini Team plans",
+        "url": "https://antigravity.google/docs/teams"
+    },
+    {
+        "title": "Google Workspace accounts",
+        "url": "https://antigravity.google/docs/workspace"
+    },
+    {
+        "title": "Gemini Enterprise plans",
+        "url": "https://antigravity.google/docs/enterprise"
+    },
+    {
+        "title": "Gemini Admin Console",
+        "url": "https://antigravity.google/docs/business/gemini-admin-console"
+    },
+    {
+        "title": "Authentication",
+        "url": "https://antigravity.google/docs/business/authentication"
+    },
+    {
+        "title": "Enterprise security and governance",
+        "url": "https://antigravity.google/docs/business/security"
+    },
+    {
+        "title": "Models and hybrid execution",
+        "url": "https://antigravity.google/docs/business/models"
+    },
+    {
+        "title": "Networking and endpoints",
+        "url": "https://antigravity.google/docs/business/networking"
+    },
+    {
+        "title": "Troubleshooting",
+        "url": "https://antigravity.google/docs/business/troubleshooting"
     },
     {
         "title": "View Markdown",
         "url": "https://antigravity.google/docs/getting-started.md"
     },
     {
+        "title": "v2.43.1",
+        "url": "https://antigravity.google/docs/changelog/?tab=app"
+    },
+    {
+        "title": "Mobile setup guide",
+        "url": "https://antigravity.google/docs/mobile/getting-started/?os=ios"
+    },
+    {
+        "title": "Remote Control",
+        "url": "https://antigravity.google/docs/remote-control/?tab=mobile"
+    },
+    {
         "title": "Authenticate guide",
         "url": "https://antigravity.google/docs/install?tab=cli"
+    },
+    {
+        "title": "VS Code extension guide",
+        "url": "https://antigravity.google/docs/ide/extensions/vscode"
+    },
+    {
+        "title": "IntelliJ-based IDEs guide",
+        "url": "https://antigravity.google/docs/ide/extensions/jetbrains"
+    },
+    {
+        "title": "Android Studio guide",
+        "url": "https://antigravity.google/docs/ide/extensions/android-studio"
+    },
+    {
+        "title": "Visual Studio guide",
+        "url": "https://antigravity.google/docs/ide/extensions/visual-studio"
+    },
+    {
+        "title": "Zed guide",
+        "url": "https://antigravity.google/docs/ide/extensions/zed"
+    },
+    {
+        "title": "Xcode guide",
+        "url": "https://antigravity.google/docs/ide/extensions/xcode"
+    },
+    {
+        "title": "Eclipse guide",
+        "url": "https://antigravity.google/docs/ide/extensions/eclipse"
+    },
+    {
+        "title": "Remote Agents",
+        "url": "https://antigravity.google/docs/remote-agents/?tab=mobile"
+    },
+    {
+        "title": "permission preset",
+        "url": "https://antigravity.google/docs/permissions/?tab=mobile"
     }
 ]

@@ -1,15 +1,15 @@
 # Firebase Studio
 Source URL: https://antigravity.google/docs/firebase-studio-migration
 
-Firebase Studio migration2-0Antigravity AppGet StartedFirebase Studio migration Antigravity App Get StartedAntigravity App
-Get Started
+Firebase Studio migrationappAntigravity AppGet startedFirebase Studio migration Antigravity App Get startedAntigravity App
+Get started
 Migrate to Antigravity
 Firebase Studio
-Markdown
+Copy Markdown
 Firebase Studio migration
 Section titled “Firebase Studio migration”
 
-Antigravity is Google’s next-generation, agent-first platform. It’s designed to be the primary home for high-velocity, autonomous development workflows. Instead of relying on a cloud-based web editor, Antigravity brings the power of AI directly into your local development environment.
+Antigravity is Google’s agent-first development platform. It is built for local, autonomous development workflows, bringing AI-assisted coding and multi-step execution directly into your local environment instead of a cloud-based web editor.
 
 Why Antigravity?
 Section titled “Why Antigravity?”
@@ -18,13 +18,13 @@ Antigravity offers significant enhancements over the web-based Code view in Fire
 
 Local environment control: Antigravity runs locally on your machine, which means you have full control over your filesystem, versions, and terminal.
 True agentic development: Move beyond basic code completion. Antigravity provides agentic development workflows that can autonomously format, test, and implement entire tasks across your codebase.
-Seamless Firebase support: You can still easily deploy your projects to Firebase, communicate with Firebase services using the Firebase CLI, and test your functions locally as you always have.
+Firebase CLI support: Deploy your projects to Firebase, work with Firebase services through the Firebase CLI, and test your functions locally.
 Learn how to navigate Antigravity
 Section titled “Learn how to navigate Antigravity”
 
 To help you settle in, here is where you can find your favorite Firebase Studio features in Antigravity:
 
-Cloud IDE Code view
+Cloud IDE code view
 
 Enjoy the familiar interface of VS Code, enhanced with AI and running locally on your hardware.
 
@@ -34,7 +34,7 @@ The AI chat you used in Firebase Studio is now natively integrated into your IDE
 
 App Hosting deployments
 
-You can continue to deploy and manage your App Hosting URLs seamlessly using the Firebase CLI or built-in IDE integrations.
+Deploy and manage your App Hosting URLs using the Firebase CLI or built-in IDE integrations.
 
 Browser-based emulators
 
@@ -69,10 +69,10 @@ Otherwise, open the Command Palette (CMD + SHIFT + P on macOS or CTRL + SHIFT + 
 
 Extract the folder locally and open it in Antigravity.
 
-In the Agent pane within Antigravity, enter the following prompt. To optimize your workflow and conserve tokens, we recommend selecting the Gemini Flash model, which is designed for speed and efficiency in high-volume transformation tasks like file conversion:
+In the Agent pane within Antigravity, enter the following prompt. To optimize your workflow and conserve tokens, we recommend selecting Gemini Helium, which is designed for speed and efficiency in high-volume transformation tasks like file conversion:
 
 @fbs-to-agy-export
-Try in Antigravity
+Open in App
 
 The Antigravity agent begins project migration, requesting your assistance along the way. Follow the agent’s guidance to complete the migration process. If you encounter any errors, prompt the agent to try again.
 
@@ -113,7 +113,7 @@ Antigravity uses agent skills to publish your app using Firebase best practices:
 In the chat panel, enter the following prompt:
 
 Publish my app
-Try in Antigravity
+Open in App
 
 When prompted to run firebase deploy, choose Yes. The agent publishes to your existing URL if you’ve previously published to App Hosting. If this is your first time publishing to App Hosting, the agent walks you through the process.
 
@@ -125,7 +125,7 @@ Section titled “Continue your work”
 There are several ways you can continue your development in Antigravity:
 
 Running skills: In Antigravity, you can run a skill and continue your work with the model by typing /<skill-name> into the agentic chat panel. If you have existing workflows, migrate them to skills.
-App Hosting deployments: You can seamlessly deploy your apps directly through the agent using agent skills, or by using the platform-agnostic Firebase CLI and GitHub.
+App Hosting deployments: Deploy your apps directly through the agent using agent skills, or by using the Firebase CLI and GitHub.
 Troubleshooting: If you experience deployment issues, try re-authenticating with the Firebase CLI or verifying your project secrets.
 
 Thank you for being part of the Firebase Studio journey. Your prototypes and feedback have directly shaped Google’s AI tools, and we look forward to seeing what you build next in Antigravity!
@@ -136,10 +136,10 @@ Section titled “Need help?”
 File any migration bugs in our GitHub Issues.
 
 Previous
-Gemini CLI
+Jules
 Next
 Workflows to skills
 About Google
-Google Products
+Google products
 Privacy
 Terms
