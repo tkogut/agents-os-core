@@ -1,11 +1,11 @@
 # Build with Google
 Source URL: https://antigravity.google/docs/build-with-google
 
-Build with Google2-0Antigravity AppGet StartedBuild with Google Antigravity App Get StartedAntigravity App
-Get Started
+Build with GoogleappAntigravity AppGet startedBuild with Google Antigravity App Get startedAntigravity App
+Get started
 Start here
 Build with Google
-Markdown
+Copy Markdown
 Build with Google
 Section titled “Build with Google”
 
@@ -19,8 +19,8 @@ Section titled “How to enable”
 You can install and manage Build with Google plugins from the Marketplace across the Antigravity App and Antigravity CLI:
 
 Direct deep link: Click Open in Antigravity on any bundle card below to jump straight to its detail page in the Antigravity App, or click the companion CLI button to copy its agy plugin install command.
-Browse and install: Click Customizations in the left sidebar, open the Marketplace tab, and browse the Build with Google shelf (or run /plugin in the Antigravity CLI).
-Manage installed plugins: Open Customizations > Installed to enable, disable, configure, or uninstall plugins at any time.
+Browse and install: Click Plugins in the left sidebar, open the Marketplace tab, and browse the Build with Google shelf (or run /plugin in the Antigravity CLI).
+Manage installed plugins: Open Plugins > Installed to enable, disable, configure, or uninstall plugins at any time.
 Open Marketplace in Antigravity
 Browse all Google plugins
 Available bundles
@@ -260,7 +260,7 @@ Plan collision-free joint trajectories, train reinforcement learning locomotion 
 
 Example prompt: “Plan a collision-free joint trajectory in MuJoCo”
 
-agy plugin install robotics
+agy plugin install robotics-overview
 AI & SCIENCE
 Google Health Developer
 Open in Antigravity
@@ -290,7 +290,7 @@ Gmail
 
 Searching Google developer docs?
 
-Bundles equip your agent for a specific stack. To ground its answers about any Google developer product in current documentation, pair them with the Google Developer Knowledge plugin, which connects with your Google credentials and lets the agent search and read official documentation for Android, Firebase, Google Cloud, Google Maps Platform, Antigravity, and other Google developer products. For details and an example prompt, refer to Search Google developer docs in the MCP guide.
+Bundles equip your agent for a specific stack. To ground its answers about any Google developer product in current documentation, pair them with the Google Developer Knowledge plugin, which connects with your Google credentials and lets the agent search and read official documentation for Android, Firebase, Google Cloud, Google Maps Platform, Antigravity, and other Google developer products.
 
 Open in Antigravity
 agy plugin install google-developer-knowledge
@@ -314,8 +314,8 @@ Build custom programmatic agents with the Antigravity Python SDK.
 Previous
 Choose a model
 Next
-Overview
+Command cheat sheet
 About Google
-Google Products
+Google products
 Privacy
 Terms

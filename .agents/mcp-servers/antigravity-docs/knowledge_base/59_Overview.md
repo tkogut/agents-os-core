@@ -1,53 +1,66 @@
 # Overview
-Source URL: https://antigravity.google/docs/ide/overview
+Source URL: https://antigravity.google/docs/artifacts
 
-Antigravity IDE
->
+ArtifactsappAntigravity AppFeaturesArtifacts Antigravity App FeaturesAntigravity AppAntigravity MobileAntigravity CLIWebIDE extensionsAntigravity IDE
+Features
+Review and deploy
+Artifacts
 Overview
-Antigravity IDElink
-warning
-Note: Antigravity IDE is not supported for enterprise customers. To use Antigravity with enterprise configurations, use Antigravity 2.0 or Antigravity CLI.
-Enterprise Setup
+Copy Markdown
+AVAILABLE ON:
+Antigravity App
+App
+Antigravity Mobile
+Mobile
+Antigravity CLI
+CLI
+Web
+IDE
+Artifacts
+Section titled “Artifacts”
 
-Antigravity IDE is an agentic development environment, evolving anyone to build in the agent-first era. It integrates agents directly into your development workspace, providing them the tools needed to autonomously operate across the editor, terminal, and browser—emphasizing verification and higher-level communication via tasks and artifacts. This capability enables agents to plan and execute more complex, end-to-end software tasks, elevating all aspects of development, from building features, UI iteration, and fixing bugs to research and generating reports.
+An artifact is a structured deliverable created by the agent to accomplish its task and communicate its progress and thinking to you. Artifacts include rich Markdown plans (implementation plans), code diffs, architecture diagrams, images, and browser recordings.
 
-Main Features
-automatic_cluster
-AI-powered IDE
-keyboard_arrow_right
+As agents become more autonomous and execute complex tasks over longer periods, artifacts enable asynchronous collaboration. You don’t need to carefully monitor every individual tool call or step synchronously; instead, you review high-level deliverables at key milestones.
 
-An AI-powered IDE with all of the AI features that developers have come to rely on such as Agent and Tab.
+Reviewing artifacts across surfaces
+Section titled “Reviewing artifacts across surfaces”
 
-automatic_cluster
-Asynchronous Agents
-keyboard_arrow_right
+Artifacts are primarily generated when you plan work with /plan, and are accessible across the Antigravity App, Antigravity Mobile, and Antigravity CLI.
 
-Asynchronous, local agents that can work in parallel on all of your workspaces.
+Antigravity App
+App
+Antigravity Mobile
+Mobile
+Antigravity CLI
+CLI
+Antigravity App
 
-automatic_cluster
-Browser Agent
-keyboard_arrow_right
+The desktop app features a visual sidebar and review pane specifically optimized for displaying, organizing, and managing rich artifacts:
 
-Agent that can actuate the browser for you and to accomplish dev tasks like dashboard reads, SCM actions, UI testing, etc. in the Browser.
+Plans, diffs, and media: Inspect interactive plans, review visual code diffs, read PDFs in the built-in viewer, and play back audio, video, and browser recordings (up to 200 MB per streamed file) directly in the side panel.
+Export as PDF: On rendered Markdown artifacts, open the overflow menu in the artifact header and choose Export as PDF to save or print a formatted copy.
+Interactive HTML: Open interactive widgets that the agent builds, for example with /generative_ui, and use them in the side panel. Press CMD + F (macOS) or CTRL + F (Windows and Linux) to search inside the view, or select text to choose Comment or Add to Chat.
+Refresh from disk: Click Refresh in the artifact header to reload the latest contents after external edits.
+Interactive steering and feedback
+Section titled “Interactive steering and feedback”
 
-Core Surfaceslink
-automatic_cluster
+Feedback is a core mechanism of the artifact workflow. Depending on your configuration, the agent pauses at intermediate milestones and requests review on its plans or code edits before executing them:
 
-Editor
-keyboard_arrow_right
-
-A fully-functional AI-powered IDE that maps to a single workspace.
-
-automatic_cluster
-
-Browser
-keyboard_arrow_right
-
-Browser-use agent capabilities to read & actuate on more surfaces beyond just the IDE.
-
-Key Termslink
-Agent: The primary AI modality within Antigravity. While the user can work tightly with an Agent within the Editor, they can also have multiple agents working across multiple codebases.
-Tab: The other AI modality within Antigravity, specifically within the text editor part of the editor surface. Tab is a more powerful autocomplete helper.
-Artifacts: We define an artifact as anything that the agent creates to allow it to get its work done or communicate its accomplishments to the human user. These include rich markdown files, diff views, architecture diagrams, images, browser recordings, etc.
-MCP
-Getting Started
+Steering the agent: If an artifact (such as an implementation plan) doesn’t align with your goal, you can provide inline text feedback to steer the agent’s thinking in the proper direction before it modifies any local files.
+Granular control: This approval loop ensures that you remain in the driver’s seat, allowing the agent to operate with high autonomy while maintaining strict human-in-the-loop validation.
+Next steps
+Section titled “Next steps”
+Implementation plan: Review, comment on, and approve plan artifacts, and configure your plan review policy.
+Walkthrough: Inspect end-of-task verification summaries, test results, and embedded visuals.
+Visual screenshots: Capture and annotate browser screenshots as image artifacts.
+Review changes: Inspect file diffs, leave line comments, and commit changes across App, Mobile, and CLI.
+Managing conversations: Resume, fork, and rewind Antigravity CLI sessions.
+Previous
+Review changes
+Next
+Implementation plan
+About Google
+Google products
+Privacy
+Terms
